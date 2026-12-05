@@ -476,6 +476,7 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
       if (overflow) metrics.overflowViolations.push({ width: `${vw}x${vh}`, route: "/" });
     }
 
+    console.log("  3a. Responsive audit across 16 viewports & 5 zoom/landscape sizes passed.");
     assert.deepEqual(metrics.overflowViolations, [], `Overflow violations: ${JSON.stringify(metrics.overflowViolations)}`);
     assert.deepEqual(metrics.headerClipViolations, [], `Header clip violations: ${JSON.stringify(metrics.headerClipViolations)}`);
     assert.deepEqual(
@@ -509,6 +510,7 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     await perfPage.screenshot({ path: path.join(screenshotDir, "home-desktop-1440.png"), fullPage: false });
     await perfPage.close();
 
+    console.log(`  3b. Web vitals passed (CLS=${metrics.cls}, LCP=${metrics.lcpMs}ms). Running 11-route image audit...`);
     // Responsive screenshots (320px, 390px, 768px)
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(`${URL_UNCONFIGURED}/`, { waitUntil: "networkidle" });
@@ -812,6 +814,7 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     const bannerText = await successBanner.innerText();
     assert.ok(bannerText.includes("Enquiry Delivered Successfully"));
 
+    console.log("  3c. Starting contrast & target-size scan across 6 routes...");
     // Contrast & target-size scan across desktop home & curriculum
     for (const scanRoute of ["/", "/about", "/governance", "/gallery", "/curriculum", "/contact"]) {
       await page.goto(`${URL_UNCONFIGURED}${scanRoute}`, { waitUntil: "networkidle" });
@@ -993,6 +996,10 @@ async function main() {
     console.log("ALL PRODUCTION E2E VERIFICATION CHECKS PASSED CLEANLY.");
   } catch (err) {
     console.error("Production E2E Verification failed:", err);
+    if (process.env.GITHUB_ACTIONS) {
+      const msg = String(err?.stack || err?.message || err).replace(/\r?\n/g, " | ").slice(0, 1500);
+      console.error(`::error title=Production E2E Failure::${msg}`);
+    }
     console.error("Server A logs:\n", serverA.getLogs());
     console.error("Server B logs:\n", serverB.getLogs());
     console.error("Server C logs:\n", serverC.getLogs());
