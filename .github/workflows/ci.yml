@@ -45,10 +45,8 @@ jobs:
       - name: Production Next.js build
         run: pnpm build
 
-      - name: Install Playwright & Chromium for production E2E
-        run: |
-          npm install --no-save playwright
-          npx playwright install chromium --with-deps
+      - name: Install Playwright Chromium for production E2E
+        run: pnpm exec playwright install chromium --with-deps
 
       - name: Run full production E2E verification suite
         run: pnpm test:e2e

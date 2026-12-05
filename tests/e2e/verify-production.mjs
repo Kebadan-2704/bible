@@ -362,7 +362,10 @@ async function runLiveApiSecurityProbes(mockedBaseUrl, turnstileBaseUrl, mockCap
 async function runPlaywrightBrowserAudit(playwrightPkg) {
   console.log("3. Launching real Chromium production audit across 16 viewports, interactions, a11y & CLS/LCP...");
   fs.mkdirSync(screenshotDir, { recursive: true });
-  const browser = await playwrightPkg.chromium.launch({ headless: true });
+  const browser = await playwrightPkg.chromium.launch({
+    headless: true,
+    ...(process.env.CI ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}),
+  });
 
   const metrics = {
     viewportsChecked: VIEWPORTS_16.length,
