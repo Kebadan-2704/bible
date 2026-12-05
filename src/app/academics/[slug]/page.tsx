@@ -13,6 +13,8 @@ interface PageProps {
   };
 }
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return specialisationsList.map((spec) => ({
     slug: spec.slug,
@@ -21,10 +23,17 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const spec = specialisationsList.find((s) => s.slug === params.slug);
-  if (!spec) return { title: "Specialisation Not Found" };
+  if (!spec) notFound();
+
+  const seoTitle =
+    spec.slug === "theological-institutes"
+      ? "Calvin's Institutes & Ethics"
+      : spec.slug === "ancient-languages"
+      ? "Hebrew, Aramaic & Greek"
+      : spec.title;
 
   return {
-    title: spec.title,
+    title: seoTitle,
     description: spec.bannerDescription,
     alternates: { canonical: `/academics/${spec.slug}` },
   };
@@ -41,9 +50,41 @@ export default function SpecialisationDetailPage({ params }: PageProps) {
     spec.relatedSlugs.includes(s.slug)
   );
 
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://trinityinternationaluniversity.edu.in";
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Academics",
+        item: `${siteUrl}/academics`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: spec.title,
+        item: `${siteUrl}/academics/${spec.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         {/* Back breadcrumb */}
         <div className="mb-6">
           <Link
@@ -139,7 +180,7 @@ export default function SpecialisationDetailPage({ params }: PageProps) {
                   >
                     <div>
                       <div
-                        className="w-24 h-20 mx-auto rounded-2xl bg-gold-50 border border-gold-300 flex items-center justify-center font-sans text-2xl font-bold text-navy-950 mb-4 shadow-inner px-2"
+                        className="min-w-[8.5rem] w-fit px-5 h-20 mx-auto rounded-2xl bg-gold-50 border border-gold-300 flex items-center justify-center font-sans text-2xl sm:text-3xl font-bold text-navy-950 mb-4 shadow-inner whitespace-nowrap"
                         dir={isRtl ? "rtl" : "ltr"}
                       >
                         {glyph.primaryGlyph}
@@ -264,7 +305,7 @@ export default function SpecialisationDetailPage({ params }: PageProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Button href="/admissions#apply" variant="gold">
+            <Button href={`/contact?type=admissions&programme=${encodeURIComponent(spec.slug)}`} variant="gold">
               Apply for this Track
             </Button>
             <Button href="/curriculum" variant="outline">

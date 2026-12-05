@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function ResearchPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Research Division" ta="ஆராய்ச்சிப் பிரிவு" />}
@@ -104,11 +104,10 @@ export default function ResearchPage() {
               <div className="lg:col-span-5">
                 <div className="rounded-2xl overflow-hidden border border-gold-400/40 shadow-lg bg-navy-950">
                   <Image
-                    src="/images/doctoral-library-compendium.svg"
-                    alt="Classical theological library archive and sealed doctoral treatise"
+                    src="/images/doctoral-research.jpg"
+                    alt="Classical theological library desk with navy-and-gold doctoral monograph"
                     width={1200}
                     height={800}
-                    unoptimized
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="w-full aspect-[3/2] object-cover"
                   />
@@ -135,15 +134,18 @@ export default function ResearchPage() {
           </div>
         </div>
 
-        {/* Action Button */}
-        <div className="text-center">
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <Button
             href="/doctoral"
             variant="primary"
             size="lg"
             icon={<Award className="w-5 h-5 text-gold-300" />}
           >
-            View Ph.D. Specialisations &amp; Admission Guidelines
+            Explore Ph.D. Specialisations &amp; Pathways
+          </Button>
+          <Button href="/admissions#eligibility" variant="outline" size="lg">
+            Review Admission Guidelines
           </Button>
         </div>
       </div>

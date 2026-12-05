@@ -3,10 +3,10 @@ import { Sparkles } from "lucide-react";
 
 export const AnnouncementTicker: React.FC = () => {
   const primaryMessage =
-    "Beloved Servants of Jesus Christ ... Please come and Join Us — University of Trinity International (Trinity Church of India Diocese) • Head Quarters: YGM – Bangalore";
+    "Beloved Servants of Jesus Christ ... Please Come and Join Us — University of Trinity International • Head Quarters: YGM – Bangalore";
 
   const secondaryMessage =
-    "Admin Centres: Trinity • Coimbatore • Chennai • Dandeli • New Delhi • Malaysia • Georgia (USA)";
+    "8 Admin Centres: YGM Bangalore HQ • Trinity • Coimbatore • Chennai • Dandeli • New Delhi • Malaysia • Georgia (USA)";
 
   const unit = (
     <span className="inline-flex items-center gap-4 whitespace-nowrap px-6 text-xs sm:text-sm font-medium tracking-wide text-gold-200">

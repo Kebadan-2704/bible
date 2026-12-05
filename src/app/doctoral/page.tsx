@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default function DoctoralPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Terminal Ecclesiastical Research" ta="உயரிய இறையியல் ஆய்வு" />}
@@ -30,7 +30,7 @@ export default function DoctoralPage() {
         <div className="mb-14 rounded-3xl overflow-hidden border border-gold-400/50 bg-navy-950 text-white shadow-xl grid grid-cols-1 lg:grid-cols-12 items-center">
           <div className="lg:col-span-7 p-8 sm:p-10 space-y-3">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-300">
-              Doctoral Research Bench
+              Doctoral Research Division
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white">
               Original Theological Contribution &amp; Dissertation Supervision
@@ -41,11 +41,10 @@ export default function DoctoralPage() {
           </div>
           <div className="lg:col-span-5">
             <Image
-              src="/images/doctoral-library-compendium.svg"
-              alt="Doctoral library archive and illuminated compendium volume"
+              src="/images/doctoral-research.jpg"
+              alt="Clothbound doctoral thesis manuscript on oak study desk with brass fountain pen and archival volumes"
               width={1200}
               height={800}
-              unoptimized
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="w-full aspect-[3/2] object-cover"
             />
@@ -194,8 +193,8 @@ export default function DoctoralPage() {
         </div>
 
         <div className="text-center">
-          <Button href="/admissions#apply" variant="gold" size="lg">
-            Inquire About Doctoral Admissions
+          <Button href="/contact?type=admissions&programme=ph-d" variant="gold" size="lg">
+            Enquire About Doctoral Admissions
           </Button>
         </div>
       </div>

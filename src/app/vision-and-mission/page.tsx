@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function VisionAndMissionPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Guiding Principles" ta="வழிகாட்டும் கொள்கைகள்" />}
@@ -54,11 +54,10 @@ export default function VisionAndMissionPage() {
           <div className="lg:col-span-5">
             <div className="rounded-2xl overflow-hidden border border-gold-300 shadow-sm bg-navy-950">
               <Image
-                src="/images/sanctuary-arch.svg"
-                alt="Architectural Christian sanctuary arch illuminated by golden window light"
+                src="/images/gallery/sanctuary-chapel.jpg"
+                alt="Sunlit Christian seminary sanctuary chapel prepared for worship and ministry formation"
                 width={1200}
                 height={800}
-                unoptimized
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="w-full aspect-[3/2] object-cover"
               />
@@ -137,7 +136,7 @@ export default function VisionAndMissionPage() {
             {institutionConfig.legalNote}
           </p>
           <p className="text-xs text-slate-700">
-            Established under clerical rites and traditions of the {institutionConfig.diocesanAffiliation}.
+            Established under traditional Christian legal rites and registered under {institutionConfig.registeredUnder}.
           </p>
         </div>
       </div>

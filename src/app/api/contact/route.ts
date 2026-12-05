@@ -2,7 +2,13 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { enquirySchema } from "@/lib/enquirySchema";
-import { checkDuplicateSubmission, checkRateLimit, extractTrustedClientIp } from "@/lib/rateLimit";
+import {
+  deriveRateLimitBucketKey,
+  extractTrustedClientIp,
+  isDuplicateSubmission,
+  recordSuccessfulSubmission,
+  checkRateLimit,
+} from "@/lib/rateLimit";
 import { dispatchEnquiry, verifyTurnstileToken } from "@/lib/enquiryDelivery";
 
 const MAX_BODY_BYTES = 16_384;
@@ -91,9 +97,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // IP Rate Limit check
+    // IP Rate Limit check (avoids cross-user global collision when no proxy headers exist)
     const clientIp = extractTrustedClientIp(request.headers);
-    const rate = await checkRateLimit(clientIp);
+    const rateKey = deriveRateLimitBucketKey(clientIp, request.headers);
+    const rate = await checkRateLimit(rateKey);
     if (!rate.allowed) {
       console.warn(JSON.stringify({ event: "contact_rate_limited", requestId, mode: rate.mode }));
       return NextResponse.json(
@@ -130,8 +137,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Duplicate payload guard (prevents accidental double submissions)
-    const isDup = await checkDuplicateSubmission(
+    // Duplicate payload guard (read-only check before delivery; only recorded if delivery succeeds)
+    const isDup = await isDuplicateSubmission(
       validatedData.email,
       validatedData.enquiryType,
       validatedData.callingDescription
@@ -150,6 +157,14 @@ export async function POST(request: Request) {
 
     // Delivery via Resend + optional durable webhook fallback (no silent drops!)
     const delivery = await dispatchEnquiry(requestId, validatedData);
+
+    if (delivery.ok) {
+      await recordSuccessfulSubmission(
+        validatedData.email,
+        validatedData.enquiryType,
+        validatedData.callingDescription
+      );
+    }
 
     // Sanitized non-PII diagnostic event log
     console.info(

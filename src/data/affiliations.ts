@@ -19,10 +19,10 @@ export const affiliatedInstitutionsList: AffiliatedInstitution[] = [
   {
     id: "british-university-of-bible-england",
     name: "British University of Bible",
-    country: "England",
+    country: "England (UK)",
     countryCode: "GB",
     flagIcon: "🇬🇧",
-    notes: "Partner and affiliated institution in England.",
+    notes: "Partner and affiliated institution in England (United Kingdom).",
   },
   {
     id: "holy-god-ministries-france",
@@ -51,4 +51,4 @@ export const affiliatedInstitutionsList: AffiliatedInstitution[] = [
 ];
 
 export const affiliationDisclaimer =
-  "Institutional Affiliations Note: The institutions listed above represent partner bodies and affiliated ministries documented by University of Trinity International (Trinity Church of India Diocese). We do not make secular governmental accreditation claims on behalf of partner bodies. Academic and ministerial credits are recognized mutually under religious trust charters.";
+  "Institutional Affiliations Note: The institutions listed on this page represent partner bodies and affiliated ministries documented by University of Trinity International. We do not make secular governmental accreditation claims on behalf of partner bodies. Academic and ministerial credits are recognized mutually under religious trust charters.";

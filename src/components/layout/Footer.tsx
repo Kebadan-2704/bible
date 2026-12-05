@@ -6,14 +6,14 @@ import { Crest } from "@/components/ui/Crest";
 import { institutionConfig } from "@/data/config";
 import { administrativeCentres } from "@/data/centres";
 import { MapPin, ShieldCheck } from "lucide-react";
-import { useLocale } from "@/components/providers/LocaleProvider";
+import { enDictionary } from "@/lib/i18n";
 
 export const Footer: React.FC = () => {
-  const { t } = useLocale();
+  const t = enDictionary;
 
   return (
-    <footer className="bg-navy-950 text-slate-200 border-t border-gold-500/30 pt-16 pb-12 overflow-hidden">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+    <footer className="bg-navy-950 text-slate-200 border-t border-gold-500/30 pt-16 pb-16 sm:pb-12 overflow-hidden">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-navy-800">
           {/* Col 1 & 2: Brand & Trust Details */}
@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
 
           {/* Col 3: Academic Programmes */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5">
+            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5 whitespace-nowrap">
               {t.footer.colAcademics}
             </h4>
             <ul className="space-y-1 text-xs">
@@ -105,7 +105,7 @@ export const Footer: React.FC = () => {
 
           {/* Col 4: Administrative Centres */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5">
+            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5 whitespace-nowrap">
               {t.footer.colCentres}
             </h4>
             <ul className="space-y-1 text-xs">
@@ -125,7 +125,7 @@ export const Footer: React.FC = () => {
 
           {/* Col 5: Institutional & Legal */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5">
+            <h4 className="font-serif text-sm font-bold text-white uppercase tracking-wider border-l-2 border-gold-500 pl-2.5 whitespace-nowrap">
               {t.footer.colGovernance}
             </h4>
             <ul className="space-y-1 text-xs">
@@ -142,6 +142,11 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/vision-and-mission" className="min-h-[32px] inline-flex items-center hover:text-gold-300 transition-colors">
                   {t.nav.visionMission}
+                </Link>
+              </li>
+              <li>
+                <Link href="/gallery" className="min-h-[32px] inline-flex items-center hover:text-gold-300 transition-colors">
+                  Campus &amp; Convocation Gallery
                 </Link>
               </li>
               <li>
@@ -185,10 +190,10 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
-        {/* Bottom Copyright & Disclaimer Row */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-300 gap-4">
+        {/* Bottom Copyright & Disclaimer Row (right padding clears floating BackToTop control) */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-300 gap-4 pr-14 sm:pr-16">
           <p>
-            © {new Date().getFullYear()} {t.institutionName} ({t.diocese}). {t.footer.allRightsReserved}
+            © {new Date().getFullYear()} {t.institutionName}. {t.footer.allRightsReserved}
           </p>
           <div className="flex items-center gap-4 text-xs">
             <Link href="/disclaimer" className="min-h-[32px] inline-flex items-center hover:text-white transition-colors">

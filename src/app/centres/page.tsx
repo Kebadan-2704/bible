@@ -20,7 +20,7 @@ export default function CentresPage() {
 
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Administrative Network" ta="நிர்வாக வலைப்பின்னல்" />}
@@ -58,11 +58,10 @@ export default function CentresPage() {
             <div className="w-full lg:w-[420px] shrink-0">
               <div className="rounded-2xl overflow-hidden border border-gold-500/40 shadow-inner bg-navy-950">
                 <Image
-                  src="/images/global-diocese-fellowship.svg"
-                  alt="Global network connecting YGM – Bangalore Headquarters with administrative centres across India, Malaysia, and Georgia USA"
+                  src="/images/global-network.jpg"
+                  alt="Antique terrestrial globe and brass compass on walnut seminary table symbolizing global administrative centres"
                   width={1200}
                   height={800}
-                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 420px"
                   className="w-full aspect-[3/2] object-cover"
                 />
@@ -71,8 +70,8 @@ export default function CentresPage() {
           </div>
         </div>
 
-        {/* Centres Card Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        {/* Centres Card Grid (Balanced 4x2 desktop / 2x4 tablet grid) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
           {administrativeCentres.map((centre) => (
             <Card
               key={centre.id}

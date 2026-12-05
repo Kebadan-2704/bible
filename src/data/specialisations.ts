@@ -345,7 +345,7 @@ export const specialisationsList: SpecialisationData[] = [
     badge: "Original Biblical Tongues",
     accentColor: "#0D5C75",
     bannerDescription:
-      "Master the original sacred languages of scripture: Biblical Hebrew (ת/מ), Aramaic (Syriac), and Koine Greek (α/Ω).",
+      "Master the original sacred languages of scripture: Biblical Hebrew (א / ת), Aramaic (Syriac), and Koine Greek (α / Ω).",
     overview:
       "Unlocking the deepest riches of the biblical text by equipping students with the tools to translate, parse, and exegete the Old Testament in Hebrew and Aramaic, and the New Testament in Koine Greek.",
     prerequisites: "Open to all enrolled students with dedication to disciplined linguistic study.",
@@ -375,7 +375,7 @@ export const specialisationsList: SpecialisationData[] = [
       {
         language: "Biblical Hebrew",
         scriptName: "Ktav Ashuri (Square Script)",
-        primaryGlyph: "ת / מ",
+        primaryGlyph: "א / ת",
         sampleGlyphs: ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ", "ק", "ר", "ש", "ת"],
         description: "The sacred tongue in which the vast majority of the Tanakh (Old Testament) was penned.",
         importance: "Essential for Old Testament exegesis, theological depth, and understanding covenant vocabulary.",

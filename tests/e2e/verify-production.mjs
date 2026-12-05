@@ -17,13 +17,14 @@ const URL_MOCKED = `http://127.0.0.1:${PORT_MOCKED_DELIVERY}`;
 const URL_TURNSTILE = `http://127.0.0.1:${PORT_TURNSTILE}`;
 
 const VIEWPORTS_16 = [320, 360, 375, 390, 414, 430, 640, 768, 820, 1024, 1200, 1280, 1366, 1440, 1600, 1920];
-const KEY_ROUTES_RESPONSIVE = ["/", "/curriculum", "/admissions", "/contact"];
+const KEY_ROUTES_RESPONSIVE = ["/", "/governance", "/gallery", "/curriculum", "/admissions", "/contact"];
 
 const ALL_PUBLIC_ROUTES = [
   "/",
   "/about",
   "/vision-and-mission",
   "/governance",
+  "/gallery",
   "/academics",
   "/academics/systematic-theology",
   "/academics/new-testament",
@@ -124,7 +125,7 @@ async function runHttpRouteAndSecurityChecks(baseUrl) {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200, `Expected 200 on ${route}, got ${res.status}`);
     const html = await res.text();
-    for (const leaked of ["BUTCBA", "Daddy Guppy", "Brochure 1", "Brochure 2", "XXXXXXXX", "Draft copy", "layoza-", "Rt. Rev.", "539 / 2002"]) {
+    for (const leaked of ["BUTCBA", "Daddy Guppy", "Brochure 1", "Brochure 2", "XXXXXXXX", "Draft copy", "layoza-", "Rt. Rev.", "539 / 2002", "Trinity Church of India Diocese"]) {
       assert.equal(html.includes(leaked), false, `Route ${route} HTML contains forbidden/outdated string: ${leaked}`);
     }
 
@@ -172,6 +173,12 @@ async function runHttpRouteAndSecurityChecks(baseUrl) {
   const appleRes = await fetch(`${baseUrl}/apple-icon.png`);
   assert.equal(appleRes.status, 200);
 
+  const faviconRes = await fetch(`${baseUrl}/favicon.ico`);
+  assert.equal(faviconRes.status, 200, "Favicon route must return 200");
+
+  const soft404Res = await fetch(`${baseUrl}/academics/non-existent-specialisation`);
+  assert.equal(soft404Res.status, 404, "Unknown specialisation slug must return real 404 (not Soft 404)");
+
   const notFoundRes = await fetch(`${baseUrl}/non-existent-route-verification`);
   assert.equal(notFoundRes.status, 404);
 
@@ -195,6 +202,21 @@ async function runHttpRouteAndSecurityChecks(baseUrl) {
   const unconfiguredJson = await unconfiguredPost.json();
   assert.equal(unconfiguredJson.success, false);
   assert.equal(unconfiguredJson.code, "EMAIL_SERVICE_UNCONFIGURED");
+
+  const retryAfter503 = await fetch(`${baseUrl}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.88" },
+    body: JSON.stringify({
+      enquiryType: "admissions",
+      fullName: "Test Candidate",
+      email: "candidate@example.org",
+      phone: "+91 98450 11223",
+      programmeLevel: "Master of Divinity (M.Div.)",
+      centrePreference: "Bangalore (HQ)",
+      callingDescription: "Checking honest unconfigured 503 behaviour on production.",
+    }),
+  });
+  assert.equal(retryAfter503.status, 503, "Failed delivery must never poison duplicate guard into returning 409");
 }
 
 async function runLiveApiSecurityProbes(mockedBaseUrl, turnstileBaseUrl, mockCaptured) {
@@ -497,6 +519,54 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     await page.goto(`${URL_UNCONFIGURED}/`, { waitUntil: "networkidle" });
     await page.screenshot({ path: path.join(screenshotDir, "home-tablet-768.png") });
 
+    // Governance & Gallery verification screenshots + broken image gate
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const imgRoute of ["/", "/about", "/vision-and-mission", "/governance", "/gallery", "/academics", "/curriculum", "/research", "/doctoral", "/centres", "/affiliations"]) {
+      await page.goto(`${URL_UNCONFIGURED}${imgRoute}`, { waitUntil: "networkidle" });
+      await page.evaluate(async () => {
+        const imgs = Array.from(document.querySelectorAll("img"));
+        for (const img of imgs) {
+          img.scrollIntoView({ behavior: "instant", block: "center" });
+          await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 50)));
+          if (!img.complete) {
+            await new Promise((res) => {
+              img.addEventListener("load", res, { once: true });
+              img.addEventListener("error", res, { once: true });
+              setTimeout(res, 10000);
+            });
+          }
+        }
+      });
+      await page.waitForLoadState("networkidle");
+      const imgAudit = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("img")).map((img) => ({
+          src: img.getAttribute("src") || "",
+          complete: img.complete,
+          naturalWidth: img.naturalWidth,
+        }))
+      );
+      const broken = imgAudit.filter((i) => !i.complete || i.naturalWidth === 0);
+      assert.equal(broken.length, 0, `Broken image(s) on ${imgRoute}: ${JSON.stringify(broken)}`);
+      if (imgRoute === "/governance") {
+        assert.ok(imgAudit.length >= 30, `Expected >= 30 leader portraits on /governance, found ${imgAudit.length}`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: path.join(screenshotDir, "governance-desktop-1440.png"), fullPage: false });
+      }
+      if (imgRoute === "/gallery") {
+        assert.ok(imgAudit.length >= 15, `Expected >= 15 gallery photos on /gallery, found ${imgAudit.length}`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: path.join(screenshotDir, "gallery-desktop-1440.png"), fullPage: false });
+      }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${URL_UNCONFIGURED}/governance`, { waitUntil: "networkidle" });
+    await page.screenshot({ path: path.join(screenshotDir, "governance-mobile-390.png"), fullPage: false });
+    await page.goto(`${URL_UNCONFIGURED}/gallery`, { waitUntil: "networkidle" });
+    await page.screenshot({ path: path.join(screenshotDir, "gallery-mobile-390.png"), fullPage: false });
+
     // Functional Tests on 1440x900
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${URL_UNCONFIGURED}/`, { waitUntil: "networkidle" });
@@ -550,16 +620,18 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     await searchDialog.waitFor({ state: "visible" });
     await page.screenshot({ path: path.join(screenshotDir, "search-modal-1440.png") });
 
-    const searchInput = page.getByRole("textbox", { name: "Search University of Trinity International" });
+    const searchInput = page.getByRole("combobox", { name: "Search University of Trinity International" });
     await searchInput.fill("Ethics");
     await page.waitForTimeout(150);
     await page.keyboard.press("Escape");
     await searchDialog.waitFor({ state: "hidden" });
+    const restoredTitle = await page.evaluate(() => document.activeElement?.getAttribute("title"));
+    assert.equal(restoredTitle, "Search (Ctrl+K)", "Closing Global Search with Escape must restore focus to Search trigger button");
 
     // Reopen search via button and test ArrowDown + Enter navigation
     await searchTrigger.click();
     await searchDialog.waitFor({ state: "visible" });
-    await page.getByRole("textbox", { name: "Search University of Trinity International" }).fill("Systematic Theology");
+    await page.getByRole("combobox", { name: "Search University of Trinity International" }).fill("Systematic Theology");
     await page.waitForTimeout(150);
     await page.keyboard.press("Enter");
     await page.waitForURL("**/academics/systematic-theology");
@@ -617,36 +689,92 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
       `Unconfigured delivery MUST surface clear Reference/unavailable error, got: ${alertText}`
     );
 
-    // Check running invitation ticker & pause/resume button + updated official naming + all core imagery loaded cleanly
-    for (const imgRoute of ["/", "/about", "/vision-and-mission", "/academics", "/curriculum", "/research", "/doctoral", "/centres", "/affiliations"]) {
+    // Verify removed thin top strip (13th line) is absent & all core, leadership, and gallery imagery load cleanly
+    const headerText = await page.locator("header").first().innerText();
+    assert.equal(
+      headerText.includes("HQ:"),
+      false,
+      "Removed top identity strip must not appear inside header"
+    );
+
+    for (const imgRoute of ["/", "/about", "/vision-and-mission", "/academics", "/curriculum", "/research", "/doctoral", "/centres", "/affiliations", "/governance", "/gallery"]) {
       await page.goto(`${URL_UNCONFIGURED}${imgRoute}`, { waitUntil: "networkidle" });
-      const routeImgs = await page.evaluate(async () => {
+      await page.evaluate(async () => {
         const imgs = Array.from(document.querySelectorAll("img"));
         for (const img of imgs) {
           img.scrollIntoView({ behavior: "instant", block: "center" });
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
           if (!img.complete) {
             await new Promise((r) => {
               img.addEventListener("load", r, { once: true });
               img.addEventListener("error", r, { once: true });
-              setTimeout(r, 3000);
+              setTimeout(r, 10000);
             });
           }
         }
         window.scrollTo(0, 0);
-        return imgs.map((img) => ({
+      });
+      const routeImgs = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("img")).map((img) => ({
           src: img.getAttribute("src"),
           ok: img.complete && img.naturalWidth > 0,
-        }));
-      });
-      assert.ok(routeImgs.length >= 1, `Expected at least 1 image on ${imgRoute}`);
+        }))
+      );
+      const minExpectedImgs = imgRoute === "/governance" || imgRoute === "/gallery" ? 15 : 1;
+      assert.ok(routeImgs.length >= minExpectedImgs, `Expected at least ${minExpectedImgs} images on ${imgRoute}, got ${routeImgs.length}`);
       const broken = routeImgs.filter((i) => !i.ok);
       assert.deepEqual(broken, [], `Broken images on ${imgRoute}: ${JSON.stringify(broken)}`);
+      if (imgRoute === "/governance") {
+        await page.screenshot({ path: path.join(screenshotDir, "governance-fullpage-1440.png"), fullPage: true });
+      }
+      if (imgRoute === "/gallery") {
+        await page.screenshot({ path: path.join(screenshotDir, "gallery-fullpage-1440.png"), fullPage: true });
+      }
     }
 
     await page.goto(`${URL_UNCONFIGURED}/`, { waitUntil: "networkidle" });
+    await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll("img"));
+      for (const img of imgs) {
+        img.scrollIntoView({ behavior: "instant", block: "center" });
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
+        if (!img.complete) {
+          await new Promise((r) => {
+            img.addEventListener("load", r, { once: true });
+            img.addEventListener("error", r, { once: true });
+            setTimeout(r, 10000);
+          });
+        }
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("heading", { name: "Campus, Convocations & Living Legacy" }).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(screenshotDir, "home-showcase-1440.png"), fullPage: false });
+    await page.getByRole("heading", { name: "Great Governing Council Leaders" }).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(screenshotDir, "home-leaders-1440.png"), fullPage: false });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(screenshotDir, "home-fullpage-1440.png"), fullPage: true });
     const tickerText = await page.getByRole("region", { name: "Institutional Invitation Banner" }).innerText();
-    assert.ok(tickerText.includes("Beloved Servants of Jesus Christ") && tickerText.includes("Please come and Join Us"));
+    assert.ok(tickerText.includes("Beloved Servants of Jesus Christ") && tickerText.includes("Please Come and Join Us"));
+    const statsText = await page.locator("a[href='/academics#schools']").first().innerText();
+    assert.ok(statsText.includes("2"), `Expected StatsStrip schools count to be reconciled 2, got: ${statsText}`);
+
+    // Verify footer Enquiry link is unobstructed when BackToTop is visible at bottom
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    const footerOverlap = await page.evaluate(() => {
+      const enquiryLink = document.querySelector("footer a[href='/contact']");
+      const backBtn = document.querySelector("button[aria-label='Scroll back to top']");
+      if (!enquiryLink || !backBtn) return false;
+      const a = enquiryLink.getBoundingClientRect();
+      const b = backBtn.getBoundingClientRect();
+      return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    });
+    assert.equal(footerOverlap, false, "BackToTop button must never overlap Footer Enquiry link");
 
     // Check Governance updated titles (Dr. S. Sundarabharathi, zero Rt.) & Affiliations
     await page.goto(`${URL_UNCONFIGURED}/governance`, { waitUntil: "networkidle" });
@@ -659,6 +787,11 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     assert.ok(affText.includes("University of Christ"));
     assert.ok(affText.includes("British University of Bible"));
 
+    // Verify ?programme= prefill on Contact form
+    await page.goto(`${URL_MOCKED}/contact?type=admissions&programme=b-th`, { waitUntil: "networkidle" });
+    const prefilledProg = await page.locator("#programmeLevel").inputValue();
+    assert.equal(prefilledProg, "B.Th. — Bachelor of Theology", "?programme=b-th must prefill B.Th. option");
+
     // Real 200 submission against production Server B (mocked Resend endpoint)
     await page.goto(`${URL_MOCKED}/contact`, { waitUntil: "networkidle" });
     await page.selectOption("#enquiryType", "admissions");
@@ -666,7 +799,8 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     await page.fill("#fullName", "Sarah Thomas");
     await page.fill("#email", "sarah.thomas@example.org");
     await page.fill("#phone", "+91 98450 77889");
-    await page.selectOption("#programmeLevel", "M.Div. / M.Th. (Master of Divinity / Theology)");
+    await page.selectOption("#programmeLevel", "M.Div. — Master of Divinity");
+    await page.selectOption("#studyLanguage", "english");
     await page.selectOption("#centrePreference", "YGM – Bangalore HQ");
     await page.fill("#callingDescription", "Interested in full-time pastoral and biblical training.");
     await page.getByRole("button", { name: "Send Admissions Enquiry" }).click();
@@ -676,7 +810,7 @@ async function runPlaywrightBrowserAudit(playwrightPkg) {
     assert.ok(bannerText.includes("Enquiry Delivered Successfully"));
 
     // Contrast & target-size scan across desktop home & curriculum
-    for (const scanRoute of ["/", "/about", "/curriculum", "/contact"]) {
+    for (const scanRoute of ["/", "/about", "/governance", "/gallery", "/curriculum", "/contact"]) {
       await page.goto(`${URL_UNCONFIGURED}${scanRoute}`, { waitUntil: "networkidle" });
       const a11y = await page.evaluate((route) => {
         function parseRgb(str) {

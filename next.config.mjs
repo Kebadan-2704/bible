@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
-const enableHsts = isProd && process.env.ENABLE_HSTS === "true";
+const enableHsts = isProd && process.env.DISABLE_HSTS !== "true";
 
 const cspDirectives = [
   "default-src 'self'",
@@ -32,6 +32,10 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920],
+  },
   async headers() {
     return [
       {

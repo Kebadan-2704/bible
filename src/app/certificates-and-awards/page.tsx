@@ -9,7 +9,7 @@ import { Award, Mail, Shield } from "lucide-react";
 export const metadata: Metadata = {
   title: "Certificates & Awards Verification",
   description:
-    "Graduate credential verification desk, institutional charters, and diocesan award records for University of Trinity International.",
+    "Graduate credential verification desk, institutional charters, and award records for University of Trinity International.",
   alternates: { canonical: "/certificates-and-awards" },
 };
 
@@ -18,7 +18,7 @@ export default function CertificatesAndAwardsPage() {
 
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Institutional Records" ta="நிறுவன ஆவணப் பதிவேடு" />}
@@ -27,34 +27,57 @@ export default function CertificatesAndAwardsPage() {
         />
 
         {certificatesAndAwards.length === 0 ? (
-          <div className="bg-white rounded-3xl p-8 sm:p-14 border border-slate-200 shadow-card text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-gold-50 border border-gold-300 flex items-center justify-center text-gold-700 mx-auto">
-              <Award className="w-8 h-8" aria-hidden="true" />
-            </div>
-
-            <div className="space-y-2 max-w-xl mx-auto">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-card space-y-8">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <div className="w-16 h-16 rounded-full bg-gold-50 border border-gold-300 flex items-center justify-center text-gold-700 mx-auto">
+                <Award className="w-8 h-8" aria-hidden="true" />
+              </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-navy-950">
-                <LText
-                  en="Documents Available on Request"
-                  ta="கோரிக்கையின் பேரில் சான்றிதழ் சரிபார்ப்பு"
-                />
+                Graduate Verification &amp; Official Seal Records
               </h2>
               <p className="text-sm text-slate-700 leading-relaxed">
-                Diocesan charter records, convocation awards, and graduate verification transcripts are maintained at our YGM – Bangalore headquarters and issued to sponsoring presbyteries and church bodies upon formal request.
+                Public graduate transcripts are withheld from public listing for candidate privacy. Institutional charter records, convocation awards, and graduate verification transcripts are maintained at our YGM – Bangalore headquarters and authenticated directly for sponsoring presbyteries and church bodies.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 max-w-lg mx-auto leading-relaxed">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left">
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-gold-800">Step 01</span>
+                <h3 className="font-serif text-base font-bold text-navy-950">Candidate Identity</h3>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Include full graduate name, clerical title, and exact year or session of conferral.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-gold-800">Step 02</span>
+                <h3 className="font-serif text-base font-bold text-navy-950">Award &amp; Reference</h3>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Specify degree, diploma, or ordinance credential code and certificate register number if held.
+                </p>
+              </div>
+              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-gold-800">Step 03</span>
+                <h3 className="font-serif text-base font-bold text-navy-950">Registry Authentication</h3>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Sponsoring church or employer identity is verified before the Central Secretariat issues written confirmation.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 max-w-3xl mx-auto leading-relaxed text-center">
               <strong>Institutional Notice:</strong> {legalNote}
             </div>
 
-            <div className="pt-4 flex justify-center">
+            <div className="flex flex-wrap justify-center gap-3">
               <Button
                 href="/contact?type=credential_verification"
                 variant="primary"
                 icon={<Mail className="w-4 h-4" />}
               >
                 Submit Credential Verification Request
+              </Button>
+              <Button href="/accreditations" variant="outline">
+                Inspect Trust Standing
               </Button>
             </div>
           </div>

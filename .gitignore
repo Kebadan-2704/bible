@@ -32,3 +32,6 @@ debug.log
 next-env.d.ts
 .tmp-unit-*/
 
+# local raw source dump (processed assets live in public/images)
+/Photos/
+

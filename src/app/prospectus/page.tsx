@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function ProspectusPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20 space-y-8">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20 space-y-8">
         <div className="no-print">
           <Link
             href="/admissions"
@@ -42,7 +42,7 @@ export default function ProspectusPage() {
             <div className="text-xs sm:text-sm text-amber-950 space-y-1">
               <strong className="font-bold block">Reference Programme Catalogue</strong>
               <p>
-                Download the clean PDF programme summary below or use the print sheet for church councils. Current academic calendar dates, fee concessions, and regional office street addresses are supplied directly by the Admissions Secretariat upon enquiry.
+                Download the clean PDF programme summary using the Download button or print this structured sheet for church councils. Current academic calendar dates, fee concessions, and regional office street addresses are supplied directly by the Admissions Secretariat upon enquiry.
               </p>
             </div>
           </div>
@@ -72,8 +72,6 @@ export default function ProspectusPage() {
             </Button>
           </div>
         </div>
-
-        <p className="text-center text-xs text-slate-700 italic">{institutionConfig.legalNote}</p>
       </div>
     </div>
   );

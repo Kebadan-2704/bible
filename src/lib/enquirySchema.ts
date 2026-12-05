@@ -51,6 +51,10 @@ export const enquirySchema = z
       .max(100, "Centre selection must be 100 characters or fewer")
       .optional()
       .default(""),
+    studyLanguage: z
+      .enum(["", "english", "tamil", "bilingual"])
+      .optional()
+      .default(""),
     callingDescription: z
       .string()
       .trim()

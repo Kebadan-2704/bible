@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function DisclaimerPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Statutory & Ecclesiastical Disclosure" ta="சட்ட மற்றும் திருச்சபை அறிவிப்பு" />}
@@ -59,7 +59,7 @@ export default function DisclaimerPage() {
               2. Nature of Degrees &amp; Clerical Awards
             </h2>
             <p>
-              All academic degrees, diplomas, and ministerial certificates conferred by University of Trinity International (including B.Th., B.D., M.Div., M.Th., M.Min., D.Min., Th.D., D.D., and Ph.D. in Theology) are religious and ecclesiastical qualifications.
+              All academic degrees, diplomas, and ministerial certificates conferred by University of Trinity International (including B.Th., B.D., B.Min., M.Div., M.Th., M.Min., D.Min., Th.D., D.D., and Ph.D. in Theology) are religious and ecclesiastical qualifications.
             </p>
             <p>
               They are instituted solely for Christian pastoral ministry, evangelistic mission service, chaplaincy, and theological instruction within churches and faith-based fellowships. They are not represented or marketed as secular statutory university degrees regulated by government university grants bodies.

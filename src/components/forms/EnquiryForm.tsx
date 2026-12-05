@@ -1,13 +1,36 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, AlertCircle, Loader2, Send } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, Send, Mail, Copy, Check } from "lucide-react";
 import { enquirySchema, EnquiryFormData, EnquiryType, ENQUIRY_TYPES } from "@/lib/enquirySchema";
 import { administrativeCentres, centreSlugToFormOption } from "@/data/centres";
-import { useLocale } from "@/components/providers/LocaleProvider";
+import { PROGRAMME_GROUPS, resolveProgrammeParam } from "@/data/enrolmentOptions";
+import { institutionConfig } from "@/data/config";
+import { enDictionary } from "@/lib/i18n";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+          theme?: "light" | "dark" | "auto";
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
 
 interface EnquiryFormProps {
   defaultPurpose?: EnquiryType;
@@ -17,7 +40,7 @@ const VALID_TYPE_SET = new Set<string>(ENQUIRY_TYPES);
 
 const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admissions" }) => {
   const searchParams = useSearchParams();
-  const { t, locale } = useLocale();
+  const t = enDictionary;
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -37,12 +60,21 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
       email: "",
       phone: "",
       programmeLevel: "",
+      studyLanguage: "",
       centrePreference: "",
       callingDescription: "",
       website: "",
       turnstileToken: "",
     },
   });
+
+  const errorAlertRef = useRef<HTMLDivElement>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const watchedPurpose = watch("enquiryType");
+  const watchedValues = watch();
 
   const activeType = watch("enquiryType");
 
@@ -57,7 +89,86 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
     if (typeParam && VALID_TYPE_SET.has(typeParam)) {
       setValue("enquiryType", typeParam as EnquiryType, { shouldDirty: false });
     }
+
+    const programmeParam = searchParams.get("programme");
+    const matchedProgramme = resolveProgrammeParam(programmeParam);
+    if (matchedProgramme) {
+      setValue("programmeLevel", matchedProgramme, { shouldDirty: false });
+    }
+
+    if (centreSlug || typeParam || matchedProgramme) {
+      setStatus("idle");
+      setErrorMessage("");
+    }
   }, [searchParams, setValue]);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileContainerRef.current) return;
+    let cancelled = false;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile) return;
+      if (turnstileWidgetIdRef.current) return;
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "light",
+        callback: (token) => setValue("turnstileToken", token, { shouldValidate: true }),
+        "expired-callback": () => setValue("turnstileToken", "", { shouldValidate: false }),
+        "error-callback": () => setValue("turnstileToken", "", { shouldValidate: false }),
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      const scriptId = "tiu-turnstile-script";
+      let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = scriptId;
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mountWidget);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", mountWidget);
+        if (turnstileWidgetIdRef.current && window.turnstile) {
+          window.turnstile.remove(turnstileWidgetIdRef.current);
+          turnstileWidgetIdRef.current = null;
+        }
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [setValue]);
+
+  useEffect(() => {
+    if (status === "error") {
+      errorAlertRef.current?.focus();
+      errorAlertRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [status]);
+
+  const handleInvalidSubmit = (fieldErrors: FieldErrors<EnquiryFormData>) => {
+    const firstKey = Object.keys(fieldErrors)[0];
+    if (!firstKey || typeof document === "undefined") return;
+    const el =
+      document.getElementById(firstKey) ??
+      (document.querySelector(`[name="${firstKey}"]`) as HTMLElement | null);
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   const onSubmit = async (data: EnquiryFormData) => {
     setStatus("submitting");
@@ -93,11 +204,15 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
         email: "",
         phone: "",
         programmeLevel: "",
+        studyLanguage: "",
         centrePreference: data.centrePreference,
         callingDescription: "",
         website: "",
         turnstileToken: "",
       });
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+      }
     } catch (err: unknown) {
       setStatus("error");
       if (err instanceof Error) {
@@ -114,16 +229,7 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
   const formHeading =
     activeType === "admissions" ? t.form.admissionsTitle : t.form.title;
 
-  const translateErr = (msg?: string): string | undefined => {
-    if (!msg) return undefined;
-    if (locale !== "ta") return msg;
-    if (msg.includes("Full name")) return t.form.validationErrors.fullNameMin;
-    if (msg.includes("email")) return t.form.validationErrors.emailInvalid;
-    if (msg.includes("telephone") || msg.includes("digits")) return t.form.validationErrors.phoneInvalid;
-    if (msg.includes("programme")) return t.form.validationErrors.programmeRequired;
-    if (msg.includes("centre")) return t.form.validationErrors.centreRequired;
-    return t.form.validationErrors.descriptionMin;
-  };
+  const translateErr = (msg?: string): string | undefined => msg;
 
   return (
     <div className="bg-white rounded-2xl shadow-xl border border-slate-300 p-6 sm:p-10 relative overflow-hidden">
@@ -162,15 +268,90 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <form onSubmit={handleSubmit(onSubmit, handleInvalidSubmit)} className="space-y-5" noValidate>
           {status === "error" && (
             <div
+              ref={errorAlertRef}
               role="alert"
               aria-live="assertive"
-              className="p-4 rounded-lg bg-rose-50 border border-rose-300 flex items-start gap-3 text-rose-950 text-sm font-medium"
+              tabIndex={-1}
+              className="p-4 sm:p-5 rounded-lg bg-rose-50 border border-rose-300 text-rose-950 text-sm space-y-3 focus:outline-none focus:ring-2 focus:ring-rose-500"
             >
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-700" aria-hidden="true" />
-              <span>{errorMessage}</span>
+              <div className="flex items-start gap-3 font-medium">
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-rose-700" aria-hidden="true" />
+                <div className="space-y-1.5">
+                  <p>{errorMessage}</p>
+                  <p className="text-xs text-rose-900/90 leading-relaxed">
+                    You can also send your filled details directly to{" "}
+                    <a
+                      href={`mailto:${institutionConfig.contact.admissionsEmail}`}
+                      className="underline font-semibold text-rose-950 hover:text-navy-900"
+                    >
+                      {institutionConfig.contact.admissionsEmail}
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pl-8">
+                <a
+                  href={`mailto:${institutionConfig.contact.admissionsEmail}?subject=${encodeURIComponent(
+                    `[TIU Enquiry] ${watchedValues.enquiryType || "admissions"} — ${watchedValues.fullName || "Applicant"}`
+                  )}&body=${encodeURIComponent(
+                    [
+                      `Enquiry Purpose: ${watchedValues.enquiryType || "N/A"}`,
+                      `Full Name: ${watchedValues.fullName || "N/A"}`,
+                      `Email: ${watchedValues.email || "N/A"}`,
+                      `Telephone / WhatsApp: ${watchedValues.phone || "N/A"}`,
+                      `Programme: ${watchedValues.programmeLevel || "Not specified"}`,
+                      `Study Language: ${watchedValues.studyLanguage || "Not specified"}`,
+                      `Centre Preference: ${watchedValues.centrePreference || "Any Official Centre"}`,
+                      "",
+                      "Calling & Message:",
+                      watchedValues.callingDescription || "",
+                    ].join("\n")
+                  )}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                  Open Draft in Email App
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const summary = [
+                      `Enquiry Purpose: ${watchedValues.enquiryType || "N/A"}`,
+                      `Full Name: ${watchedValues.fullName || "N/A"}`,
+                      `Email: ${watchedValues.email || "N/A"}`,
+                      `Telephone / WhatsApp: ${watchedValues.phone || "N/A"}`,
+                      `Programme: ${watchedValues.programmeLevel || "Not specified"}`,
+                      `Study Language: ${watchedValues.studyLanguage || "Not specified"}`,
+                      `Centre Preference: ${watchedValues.centrePreference || "Any Official Centre"}`,
+                      `Message: ${watchedValues.callingDescription || ""}`,
+                    ].join("\n");
+                    navigator.clipboard
+                      ?.writeText(summary)
+                      .then(() => {
+                        setCopiedSummary(true);
+                        setTimeout(() => setCopiedSummary(false), 3000);
+                      })
+                      .catch(() => {});
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-rose-300 text-rose-950 text-xs font-semibold hover:bg-rose-100/70 transition-colors"
+                >
+                  {copiedSummary ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                      Form Details Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      Copy Form Details
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           )}
 
@@ -289,27 +470,16 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
                   {...register("programmeLevel")}
                   className="w-full px-3.5 py-2.5 min-h-[44px] text-sm rounded-lg border border-slate-500 focus:border-gold-600 focus:ring-2 focus:ring-gold-200 transition-colors text-navy-950 bg-white"
                 >
-                  <option value="">{t.form.programmeSelectPrompt}</option>
-                  <option value="B.Th. / B.D. (Undergraduate Theology)">
-                    B.Th. / B.D. (Bachelor of Theology / Divinity)
-                  </option>
-                  <option value="B.Min. (Bachelor of Ministry)">B.Min. (Bachelor of Ministry)</option>
-                  <option value="M.Div. / M.Th. (Master of Divinity / Theology)">
-                    M.Div. / M.Th. (Master&apos;s Programmes)
-                  </option>
-                  <option value="M.Min. (Master of Ministry)">M.Min. (Master of Ministry)</option>
-                  <option value="Ph.D. in Theology (4 Years)">
-                    Ph.D. in Theology (Doctoral Research – 4 Years)
-                  </option>
-                  <option value="D.Min. / Th.D. / D.D.">
-                    Doctor of Ministry / Theology / Divinity
-                  </option>
-                  <option value="Ordinance Course (Evangelist / Pastor / Apostle / Reverend / Bishop)">
-                    Ordinance Track (Clerical Ordination)
-                  </option>
-                  <option value="Biblical Languages (Hebrew, Aramaic, Greek)">
-                    Language Options (Hebrew, Aramaic &amp; Greek)
-                  </option>
+                  <option value="">Select a programme or track</option>
+                  {PROGRAMME_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.options.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
                 {errors.programmeLevel && (
                   <p id="programmeLevel-error" className="text-xs text-rose-700 font-semibold mt-1">
@@ -326,6 +496,24 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
               </div>
             )}
           </div>
+
+          {(watchedPurpose === "admissions" || watchedPurpose === "programme_info") && (
+            <div>
+              <label htmlFor="studyLanguage" className="block text-xs font-bold text-navy-950 mb-1.5">
+                Preferred Study Language
+              </label>
+              <select
+                id="studyLanguage"
+                {...register("studyLanguage")}
+                className="w-full px-3.5 py-2.5 min-h-[44px] text-sm rounded-lg border border-slate-500 focus:border-gold-600 focus:ring-2 focus:ring-gold-200 transition-colors text-navy-950 bg-white scroll-mt-28"
+              >
+                <option value="">No preference / Either medium</option>
+                <option value="english">English</option>
+                <option value="tamil">Tamil</option>
+                <option value="bilingual">Bilingual (English &amp; Tamil)</option>
+              </select>
+            </div>
+          )}
 
           {/* Preferred Administrative Centre */}
           <div>
@@ -385,6 +573,17 @@ const EnquiryFormInner: React.FC<EnquiryFormProps> = ({ defaultPurpose = "admiss
               </p>
             )}
           </div>
+
+          {TURNSTILE_SITE_KEY && (
+            <div className="pt-1">
+              <div ref={turnstileContainerRef} className="min-h-[65px]" />
+              {errors.turnstileToken && (
+                <p className="text-xs text-rose-700 font-semibold mt-1">
+                  Please complete the verification challenge before submitting.
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="pt-2">
             <button

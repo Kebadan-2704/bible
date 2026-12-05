@@ -51,7 +51,7 @@ export interface InstitutionConfig {
 export const institutionConfig: InstitutionConfig = {
   institutionName: "University of Trinity International",
   tagline: "A Global University for Faith, Knowledge & Service",
-  diocesanAffiliation: "Trinity Church of India Diocese",
+  diocesanAffiliation: "Christian Theological & Ministerial Education",
   subheading: "Legally constituted under the Christian Legal Rites and Traditions",
 
   registeredUnder: "The Indian Trusts Act, 1882",

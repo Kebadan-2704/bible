@@ -10,6 +10,7 @@ interface CountryFlagProps {
  */
 export const CountryFlag: React.FC<CountryFlagProps> = ({ countryCode, className = "w-11 h-8" }) => {
   const code = countryCode.toUpperCase();
+  const gbClipId = `gbClip-${React.useId().replace(/:/g, "")}`;
 
   switch (code) {
     case "US":
@@ -36,10 +37,10 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({ countryCode, className
     case "GB":
       return (
         <svg viewBox="0 0 60 40" className={`rounded shadow-sm border border-slate-200 ${className}`} aria-hidden="true">
-          <clipPath id="gbClip">
+          <clipPath id={gbClipId}>
             <rect width="60" height="40" />
           </clipPath>
-          <g clipPath="url(#gbClip)">
+          <g clipPath={`url(#${gbClipId})`}>
             <rect width="60" height="40" fill="#012169" />
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#FFFFFF" strokeWidth="7" />
             <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" strokeWidth="3.5" />

@@ -131,7 +131,7 @@ export const allDegreesOffered: DegreeProgramme[] = [
     level: "Doctoral",
     duration: "Advanced Ecclesiastical Track",
     description:
-      "Prestigious ecclesiastical doctorate recognizing mature theological scholarship, long-standing ministerial leadership, and diocesan service.",
+      "Prestigious ecclesiastical doctorate recognizing mature theological scholarship, long-standing ministerial leadership, and Christian service.",
   },
   {
     code: "Ph.D.",
@@ -159,9 +159,9 @@ export const ordinanceCourses: OrdinanceCourse[] = [
   },
   {
     title: "Apostle",
-    designation: "Apostolic Leadership & Diocesan Pioneer Track",
+    designation: "Apostolic Leadership & Pioneer Ministry Track",
     focus: "Regional church oversight, episcopal church planting networks, and ministerial mentorship.",
-    eligibility: "Senior ministers overseeing multiple mission congregations or diocesan initiatives.",
+    eligibility: "Senior ministers overseeing multiple mission congregations or church initiatives.",
   },
   {
     title: "Reverend",
@@ -172,7 +172,7 @@ export const ordinanceCourses: OrdinanceCourse[] = [
   {
     title: "Bishop",
     designation: "Episcopal Consecration & Bishopric Studies Track",
-    focus: "Episcopal oversight, diocesan governance, clerical ordinations, and institutional stewardship.",
+    focus: "Episcopal oversight, church governance, clerical ordinations, and institutional stewardship.",
     eligibility: "Presbyters, reverends, and senior ministers nominated for episcopal consecration.",
   },
 ];

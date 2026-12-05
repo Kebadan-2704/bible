@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Fuse from "fuse.js";
 import { Search, X, BookOpen, GraduationCap, MapPin, Compass, FileText } from "lucide-react";
 import { searchIndex, SearchItem } from "@/data/searchIndex";
-import { useLocale } from "@/components/providers/LocaleProvider";
+import { enDictionary } from "@/lib/i18n";
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -23,8 +23,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { t } = useLocale();
+  const t = enDictionary;
 
   const fuse = useMemo(() => {
     return new Fuse(searchIndex, {
@@ -42,6 +43,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (!isOpen || !listRef.current) return;
+    const activeOption = listRef.current.querySelector<HTMLElement>(
+      `[data-search-option="${activeIndex}"]`
+    );
+    activeOption?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -150,6 +159,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={isOpen}
+            aria-controls="global-search-results"
+            aria-activedescendant={
+              results[activeIndex] ? `global-search-option-${activeIndex}` : undefined
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.search.placeholder}
@@ -180,7 +196,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         </div>
 
         {/* Results List */}
-        <div className="overflow-y-auto p-4 space-y-2 flex-1" role="listbox" aria-label="Search results">
+        <div
+          ref={listRef}
+          id="global-search-results"
+          className="overflow-y-auto p-4 space-y-2 flex-1"
+          role="listbox"
+          aria-label="Search results"
+        >
           {results.length === 0 ? (
             <div className="text-center py-10 text-slate-700">
               <p className="font-semibold">
@@ -194,6 +216,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
               return (
                 <Link
                   key={item.id}
+                  id={`global-search-option-${idx}`}
+                  data-search-option={idx}
                   href={item.url}
                   role="option"
                   aria-selected={isHighlighted}

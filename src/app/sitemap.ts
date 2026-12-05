@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { specialisationsList } from "@/data/specialisations";
 
-const LAST_VERIFIED_RELEASE = new Date("2026-11-25T00:00:00Z");
+const LAST_VERIFIED_RELEASE = new Date("2026-12-04T00:00:00Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/about",
     "/governance",
+    "/gallery",
     "/centres",
     "/academics",
     "/curriculum",

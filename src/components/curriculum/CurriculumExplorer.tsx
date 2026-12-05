@@ -5,7 +5,6 @@ import Image from "next/image";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
 import { biblicalMinistryModules, CurriculumModule } from "@/data/curriculum";
-import { useLocale } from "@/components/providers/LocaleProvider";
 import {
   BookOpen,
   Globe,
@@ -26,7 +25,6 @@ function parseModuleHash(hash: string): number | null {
 }
 
 export const CurriculumExplorer: React.FC = () => {
-  const { locale } = useLocale();
   const [selectedModuleId, setSelectedModuleId] = useState<number>(1);
   const [filterQuery, setFilterQuery] = useState("");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -131,34 +129,22 @@ export const CurriculumExplorer: React.FC = () => {
 
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
-          badge={locale === "ta" ? "ஏழு பாடத்திட்டப் பிரிவுகள்" : "Seven Curricular Modules"}
-          title={
-            locale === "ta"
-              ? "வேதாகம ஊழியப் படிப்புகள் பாடத்திட்டம்"
-              : "Biblical Ministry Studies Curriculum"
-          }
-          subtitle={
-            locale === "ta"
-              ? "வேதாகம அடிப்படைகள், உலக மதங்கள், கிறிஸ்தவ நெறிமுறைகள், ஆலோசனை, கோட்பாடுகள் மற்றும் புதிய/பழைய ஏற்பாட்டு இறையியலை உள்ளடக்கிய பாடத்திட்டம்."
-              : "A comprehensive theological progression covering scriptural foundations, comparative religions, ethics, pastoral counselling, doctrines, and biblical theologies."
-          }
+          badge="Seven Curricular Modules"
+          title="Biblical Ministry Studies Curriculum"
+          subtitle="A comprehensive theological progression covering scriptural foundations, comparative religions, ethics, pastoral counselling, doctrines, and biblical theologies."
         />
 
         {/* Filter / Search Bar */}
         <div className="mb-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-300 shadow-sm">
           <div className="flex items-center gap-2 text-xs font-bold text-navy-950 uppercase tracking-wider">
             <Filter className="w-4 h-4 text-gold-700 shrink-0" aria-hidden="true" />
-            <span>
-              {locale === "ta"
-                ? "பாடத்திட்டத் தேடல் & பிரிவு தேர்வு"
-                : "Interactive Curriculum Search & Navigator"}
-            </span>
+            <span>Interactive Curriculum Search &amp; Navigator</span>
           </div>
 
-          <div className="relative w-full sm:w-96 flex items-center">
+          <div className="relative w-full sm:w-[400px] flex items-center">
             <label htmlFor="curriculum-filter" className="sr-only">
               Filter curriculum topics across all 7 modules
             </label>
@@ -167,11 +153,7 @@ export const CurriculumExplorer: React.FC = () => {
               type="text"
               value={filterQuery}
               onChange={(e) => setFilterQuery(e.target.value)}
-              placeholder={
-                locale === "ta"
-                  ? "தலைப்புகளைத் தேடுங்கள் (எ.கா. Theodicy, Trinity, Canon)..."
-                  : "Search all 7 modules (e.g., Theodicy, Trinity, Canon)..."
-              }
+              placeholder="Search modules (e.g., Theodicy, Trinity, Canon)..."
               className="w-full pl-3.5 pr-10 py-2.5 min-h-[44px] text-sm rounded-lg border border-slate-500 focus:border-navy-950 focus:ring-2 focus:ring-gold-300 text-navy-950 placeholder:text-slate-600 bg-white"
             />
             {filterQuery && (
@@ -540,9 +522,7 @@ export const CurriculumExplorer: React.FC = () => {
           <div className="lg:col-span-7 relative z-10 space-y-4">
             <div>
               <h3 className="font-serif text-2xl font-bold text-white">
-                {locale === "ta"
-                  ? "வேதாகம ஊழியப் பாடத்திட்டத்தில் இணையுங்கள்"
-                  : "Enrol in Biblical Ministry Studies"}
+                Enrol in Biblical Ministry Studies
               </h3>
               <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-xl">
                 All 7 modules are integrated into our Bachelor of Divinity (B.D.), Bachelor of Theology (B.Th.), and modular ordination preparation tracks.
@@ -554,17 +534,16 @@ export const CurriculumExplorer: React.FC = () => {
               size="lg"
               className="text-navy-950 font-extrabold shadow-md shrink-0"
             >
-              {locale === "ta" ? "பாடத்திட்டத்தில் இணைய" : "Enrol in Modules Now"}
+              Enrol in Modules Now
             </Button>
           </div>
           <div className="lg:col-span-5 relative z-10">
             <div className="rounded-2xl overflow-hidden border border-gold-400/40 bg-navy-950">
               <Image
-                src="/images/ministry-modules-emblem.svg"
-                alt="Seven golden pillars symbolizing the seven Biblical Ministry Studies modules"
+                src="/images/ministry-modules.jpg"
+                alt="Seven hardcover theology volumes arranged beside a brass library study lamp and notebook"
                 width={1200}
                 height={800}
-                unoptimized
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="w-full aspect-[3/2] object-cover"
               />

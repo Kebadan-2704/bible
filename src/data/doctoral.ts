@@ -38,7 +38,7 @@ export const doctoralSpecialisations: PhDSpecialisation[] = [
     scope: "Strategic ecclesiastical leadership, homiletical theology, church planting paradigms, and missional ecclesiology.",
     coreResearchFocus: [
       "Contextual models of urban and rural church planting in Asia",
-      "Transformational servant leadership in diocesan governance",
+      "Transformational servant leadership in ecclesiastical governance",
       "Liturgical renewal and sacraments in contemporary congregation life",
       "Missionary ethics and intercultural evangelization",
     ],
@@ -62,7 +62,7 @@ export const honoraryDoctorateData = {
   latinTitle: "Doctor Honoris Causa (D.D. / D.Litt.)",
   badge: "Episcopal Conferred Honour",
   legalNotice:
-    "Important Notice: The Honorary Doctorate (Honoris Causa) is an ecclesiastical honour conferred solely at the discretion of the Governing Council and Diocese in recognition of distinguished lifetime service, Christian philanthropy, and exemplary kingdom ministry. It is NOT an academic qualification and is neither earned through formal coursework nor intended for statutory employment or academic licensing.",
+    "Important Notice: The Honorary Doctorate (Honoris Causa) is an ecclesiastical honour conferred solely at the discretion of the Governing Council in recognition of distinguished lifetime service, Christian philanthropy, and exemplary kingdom ministry. It is NOT an academic qualification and is neither earned through formal coursework nor intended for statutory employment or academic licensing.",
   criteria: [
     "Over 15-20 years of verifiable, faithful leadership in Christian ministry or missions",
     "Substantial contribution to church planting, societal welfare, or theological literature",
@@ -70,9 +70,9 @@ export const honoraryDoctorateData = {
     "Recommendation by two ordained presbyters or bishops of recognized church bodies",
   ],
   process: [
-    { step: 1, name: "Nomination Submission", desc: "Submitted by senior church leaders or diocesan representatives." },
+    { step: 1, name: "Nomination Submission", desc: "Submitted by senior church leaders or ministry representatives." },
     { step: 2, name: "Episcopal Scrutiny", desc: "Governing council reviews ministerial record and community witness." },
-    { step: 3, name: "Diocesan Approval", desc: "Unanimous vote by the Great Governing Council Leaders." },
+    { step: 3, name: "Council Approval", desc: "Unanimous vote by the Great Governing Council Leaders." },
     { step: 4, name: "Solemn Conferral", desc: "Presented during the annual solemn convocation ceremony." },
   ],
 };

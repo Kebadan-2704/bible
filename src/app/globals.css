@@ -53,8 +53,8 @@
 
 @keyframes tiuRise {
   from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    opacity: 1;
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -64,12 +64,18 @@
 
 @keyframes tiuPanelIn {
   from {
-    opacity: 0;
+    opacity: 0.96;
     transform: translate3d(0, -4px, 0) scale(0.985);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (max-height: 480px) {
+  header.sticky {
+    position: relative !important;
   }
 }
 
@@ -82,12 +88,25 @@
   }
 }
 
+@keyframes tiuMarqueeReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tiu-marquee-track {
     display: flex;
     width: max-content;
-    animation: tiuMarqueeScroll 32s linear infinite;
+    animation: tiuMarqueeScroll 36s linear infinite;
     will-change: transform;
+  }
+
+  .tiu-marquee-track-reverse {
+    animation: tiuMarqueeReverse 42s linear infinite;
   }
 
   .tiu-marquee-container:hover .tiu-marquee-track,

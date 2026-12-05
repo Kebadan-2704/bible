@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Cinzel, Inter, Noto_Sans_Tamil } from "next/font/google";
+import { Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { AnnouncementTicker } from "@/components/layout/AnnouncementTicker";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { BackToTop } from "@/components/layout/BackToTop";
-import { LocaleProvider } from "@/components/providers/LocaleProvider";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { institutionConfig } from "@/data/config";
 
 const cinzel = Cinzel({
@@ -23,26 +23,19 @@ const inter = Inter({
   display: "swap",
 });
 
-const notoSansTamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-tamil",
-  display: "swap",
-});
-
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://trinityinternationaluniversity.edu.in";
 
 export const metadata: Metadata = {
   title: {
-    template: `%s | University of Trinity International`,
+    template: `%s | Trinity International`,
     default: `${institutionConfig.institutionName} | Theological Education`,
   },
   description:
-    "Theological education legally constituted under the Christian Legal Rites and Traditions (Trinity Church of India Diocese), Regd. Indian Trusts Act, 1882.",
+    "Theological education legally constituted under the Christian Legal Rites and Traditions, Regd. Indian Trusts Act, 1882.",
   keywords: [
     "University of Trinity International",
-    "Trinity Church of India Diocese",
+    "Christian Legal Rites and Traditions",
     "Theological Education India",
     "Bachelor of Theology",
     "Master of Divinity",
@@ -89,10 +82,6 @@ export default function RootLayout({
       addressRegion: institutionConfig.headquarters.state,
       addressCountry: "IN",
     },
-    parentOrganization: {
-      "@type": "Organization",
-      name: institutionConfig.diocesanAffiliation,
-    },
   };
 
   const serializedJsonLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
@@ -100,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cinzel.variable} ${inter.variable} ${notoSansTamil.variable}`}
+      className={`${cinzel.variable} ${inter.variable}`}
     >
       <head>
         <script
@@ -109,7 +98,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-ivory text-navy-950 font-sans antialiased flex flex-col min-h-screen selection:bg-gold-500 selection:text-navy-950">
-        <LocaleProvider>
+        <MotionProvider>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-gold-500 focus:text-navy-950 focus:font-bold focus:shadow-lg"
@@ -124,7 +113,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <BackToTop />
-        </LocaleProvider>
+        </MotionProvider>
       </body>
     </html>
   );

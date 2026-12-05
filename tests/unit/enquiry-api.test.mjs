@@ -255,6 +255,45 @@ describe("rate limiting, IP extraction & duplicate guard", () => {
     );
     assert.equal(dup, true);
   });
+
+  test("isDuplicateSubmission does not poison deduplication cache before recordSuccessfulSubmission", async () => {
+    rateLimitMod.resetInMemoryRateLimitsForTests();
+    const preCheck = await rateLimitMod.isDuplicateSubmission(
+      "retry@example.org",
+      "admissions",
+      "Initial failed attempt that must remain retryable."
+    );
+    assert.equal(preCheck, false);
+
+    const retryCheck = await rateLimitMod.isDuplicateSubmission(
+      "retry@example.org",
+      "admissions",
+      "Initial failed attempt that must remain retryable."
+    );
+    assert.equal(retryCheck, false, "Read-only pre-check must not lock out failed deliveries");
+
+    await rateLimitMod.recordSuccessfulSubmission(
+      "retry@example.org",
+      "admissions",
+      "Initial failed attempt that must remain retryable."
+    );
+    const afterSuccess = await rateLimitMod.isDuplicateSubmission(
+      "retry@example.org",
+      "admissions",
+      "Initial failed attempt that must remain retryable."
+    );
+    assert.equal(afterSuccess, true);
+  });
+
+  test("deriveRateLimitBucketKey falls back safely without merging all unknown-client traffic", () => {
+    assert.equal(rateLimitMod.deriveRateLimitBucketKey("198.51.100.5", new Headers()), "198.51.100.5");
+    const hA = new Headers({ "user-agent": "BrowserA/1.0", "accept-language": "en-US" });
+    const hB = new Headers({ "user-agent": "BrowserB/2.0", "accept-language": "ta-IN" });
+    const kA = rateLimitMod.deriveRateLimitBucketKey("unknown-client", hA);
+    const kB = rateLimitMod.deriveRateLimitBucketKey("unknown-client", hB);
+    assert.ok(kA.startsWith("unknown-"));
+    assert.notEqual(kA, kB);
+  });
 });
 
 describe("dispatchEnquiry & verifyTurnstileToken honest delivery guarantees", () => {
@@ -361,15 +400,41 @@ describe("institutional data consistency & anti-leak invariants", () => {
       academics: academicsMod.allDegreesOffered,
       search: searchIndexMod.searchIndex,
     });
-    for (const banned of ["BUTCBA", "Daddy Guppy", "Brochure 1", "Brochure 2", "XXXXXXXX", "Draft copy", "Rt. Rev."]) {
+    for (const banned of ["BUTCBA", "Daddy Guppy", "Brochure 1", "Brochure 2", "XXXXXXXX", "Draft copy", "Rt. Rev.", "Legd.", "Trinity Church of India Diocese"]) {
       assert.equal(corpus.includes(banned), false, `Unexpected leaked/old token "${banned}" in compiled data`);
     }
 
     const searchUrls = new Set(searchIndexMod.searchIndex.map((item) => item.url));
     assert.ok(searchUrls.has("/centres"));
+    assert.ok(searchUrls.has("/governance"));
+    assert.ok(searchUrls.has("/gallery"));
     assert.ok(searchUrls.has("/prospectus"));
     assert.ok(searchUrls.has("/academics/systematic-theology"));
     assert.ok(searchUrls.has("/academics/ancient-languages"));
     assert.ok(searchUrls.has("/privacy"));
+  });
+
+  test("enquirySchema accepts studyLanguage and dispatchEnquiry forwards it cleanly", async () => {
+    const parsed = enquirySchemaMod.enquirySchema.parse({
+      enquiryType: "admissions",
+      fullName: "Rev. Samuel Paul",
+      email: "samuel@example.org",
+      phone: "+91 98450 12345",
+      programmeLevel: "M.Div. — Master of Divinity",
+      studyLanguage: "tamil",
+      centrePreference: "Coimbatore Centre",
+      callingDescription: "Preparing for Tamil-medium pastoral leadership.",
+    });
+    assert.equal(parsed.studyLanguage, "tamil");
+
+    capturedRequests.length = 0;
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.RESEND_API_URL = `${mockBaseUrl}/resend-ok`;
+    const res = await deliveryMod.dispatchEnquiry("req-lang", parsed);
+    assert.equal(res.ok, true);
+    const body = JSON.parse(capturedRequests[0].body);
+    assert.ok(body.text.includes("Study Language: tamil"));
+    delete process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_URL;
   });
 });

@@ -34,11 +34,19 @@ export const searchIndex: SearchItem[] = [
   },
   {
     id: "page-governance",
-    title: "Governing Council Leadership",
+    title: "Grand Council, Women's Wing & Youth Wing",
     category: "Page",
     url: "/governance",
-    description: "Founder & Chairman, General Secretary, Vice Chairman, and Executive Directors.",
-    keywords: ["governance", "leadership", "chairman", "sundarabharathi", "ebenezer", "council"],
+    description: "Founder & Chairman, Executive Presidium, Grand Council Directors, Malaysia Council, Women's Wing, and Youth Wing.",
+    keywords: ["governance", "leadership", "chairman", "sundarabharathi", "ebenezer", "council", "womens wing", "youth wing", "malaysia"],
+  },
+  {
+    id: "page-gallery",
+    title: "Campus, Convocation Gallery & Published Works",
+    category: "Page",
+    url: "/gallery",
+    description: "Convocation photographs, lecture seminars, sanctuary chapel, and theological books by Dr. S. Sundarabharathi.",
+    keywords: ["gallery", "photos", "convocation", "campus", "books", "publications", "seminars"],
   },
   {
     id: "page-centres",
@@ -117,7 +125,7 @@ export const searchIndex: SearchItem[] = [
     title: "Certificates & Awards Verification",
     category: "Page",
     url: "/certificates-and-awards",
-    description: "Graduate credential verification desk and diocesan award records.",
+    description: "Graduate credential verification desk and institutional award records.",
     keywords: ["certificates", "awards", "verification", "transcripts"],
   },
   {

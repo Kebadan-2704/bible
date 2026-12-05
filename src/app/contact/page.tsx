@@ -15,12 +15,21 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+interface ContactPageProps {
+  searchParams?: {
+    centre?: string;
+    type?: string;
+  };
+}
+
+export default function ContactPage({ searchParams }: ContactPageProps) {
   const hq = administrativeCentres.find((c) => c.isHeadquarters) || administrativeCentres[0];
+  const activeCentre = searchParams?.centre?.trim().toLowerCase() ?? "";
+  const activeType = searchParams?.type?.trim().toLowerCase() ?? "";
 
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Direct Secretariat Access" ta="நேரடி செயலகத் தொடர்பு" />}
@@ -43,11 +52,11 @@ export default function ContactPage() {
               {hq.cityRegionLabel}
             </p>
             <div className="pt-2 text-xs sm:text-sm text-slate-700 space-y-1.5 border-t border-slate-100">
-              <p className="break-all">
-                <strong className="text-navy-950">Email:</strong>{" "}
+              <p className="break-words">
+                <strong className="text-navy-950 block">Email:</strong>
                 <a
                   href={`mailto:${institutionConfig.contact.generalEmail}`}
-                  className="text-navy-900 underline decoration-gold-500/60 hover:text-gold-800"
+                  className="text-navy-900 underline decoration-gold-500/60 hover:text-gold-800 inline-flex items-center min-h-[36px] py-1 break-all sm:break-words"
                 >
                   {institutionConfig.contact.generalEmail}
                 </a>
@@ -69,11 +78,11 @@ export default function ContactPage() {
               For syllabus guidance, prospectus requests, fee concessions, and admissions interviews.
             </p>
             <div className="pt-2 text-xs sm:text-sm text-slate-700 space-y-1.5 border-t border-slate-100">
-              <p className="break-all">
-                <strong className="text-navy-950">Admissions Email:</strong>{" "}
+              <p className="break-words">
+                <strong className="text-navy-950 block">Admissions Email:</strong>
                 <a
                   href={`mailto:${institutionConfig.contact.admissionsEmail}`}
-                  className="text-navy-900 underline decoration-gold-500/60 hover:text-gold-800"
+                  className="text-navy-900 underline decoration-gold-500/60 hover:text-gold-800 inline-flex items-center min-h-[36px] py-1 break-all sm:break-words"
                 >
                   {institutionConfig.contact.admissionsEmail}
                 </a>
@@ -164,14 +173,22 @@ export default function ContactPage() {
               <div className="flex flex-col gap-1.5 text-xs">
                 <Link
                   href="/contact?type=credential_verification"
-                  className="p-2.5 rounded-lg bg-slate-50 hover:bg-gold-50 border border-slate-200 font-semibold text-navy-950 min-h-[38px] flex items-center justify-between"
+                  className={`p-2.5 rounded-lg border font-semibold text-navy-950 min-h-[38px] flex items-center justify-between transition-colors ${
+                    activeType === "credential_verification"
+                      ? "bg-gold-50 border-gold-400 ring-1 ring-gold-300"
+                      : "bg-slate-50 hover:bg-gold-50 border-slate-200"
+                  }`}
                 >
                   <span>Presbytery Credential Verification</span>
                   <span>→</span>
                 </Link>
                 <Link
                   href="/contact?type=documentation"
-                  className="p-2.5 rounded-lg bg-slate-50 hover:bg-gold-50 border border-slate-200 font-semibold text-navy-950 min-h-[38px] flex items-center justify-between"
+                  className={`p-2.5 rounded-lg border font-semibold text-navy-950 min-h-[38px] flex items-center justify-between transition-colors ${
+                    activeType === "documentation"
+                      ? "bg-gold-50 border-gold-400 ring-1 ring-gold-300"
+                      : "bg-slate-50 hover:bg-gold-50 border-slate-200"
+                  }`}
                 >
                   <span>Institutional Trust &amp; Charter Records</span>
                   <span>→</span>
@@ -185,16 +202,24 @@ export default function ContactPage() {
                 Administrative Centres ({administrativeCentres.length})
               </h2>
               <div className="space-y-1.5 text-xs">
-                {administrativeCentres.map((centre) => (
-                  <Link
-                    key={centre.id}
-                    href={`/contact?centre=${centre.id}`}
-                    className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-slate-50 border-b border-slate-100 min-h-[34px]"
-                  >
-                    <span className="font-semibold text-navy-950">{centre.name}</span>
-                    <span className="text-slate-700 font-medium">{centre.region}</span>
-                  </Link>
-                ))}
+                {administrativeCentres.map((centre) => {
+                  const isSelected = activeCentre === centre.id.toLowerCase();
+                  return (
+                    <Link
+                      key={centre.id}
+                      href={`/contact?centre=${centre.id}`}
+                      aria-current={isSelected ? "true" : undefined}
+                      className={`flex items-center justify-between py-1.5 px-2.5 rounded border min-h-[36px] transition-colors ${
+                        isSelected
+                          ? "bg-gold-50 border-gold-400 text-navy-950 font-bold"
+                          : "border-transparent border-b-slate-100 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="font-semibold text-navy-950">{centre.name}</span>
+                      <span className="text-slate-700 font-medium">{centre.region}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>

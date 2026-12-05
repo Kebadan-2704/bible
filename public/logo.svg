@@ -1,14 +1,14 @@
 <svg width="200" height="220" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stopColor="#F2C94C" />
-      <stop offset="50%" stopColor="#D4A017" />
-      <stop offset="100%" stopColor="#996515" />
+      <stop offset="0%" stop-color="#F2C94C" />
+      <stop offset="50%" stop-color="#D4A017" />
+      <stop offset="100%" stop-color="#996515" />
     </linearGradient>
     <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stopColor="#0E285F" />
-      <stop offset="50%" stopColor="#0B1F4B" />
-      <stop offset="100%" stopColor="#061026" />
+      <stop offset="0%" stop-color="#0E285F" />
+      <stop offset="50%" stop-color="#0B1F4B" />
+      <stop offset="100%" stop-color="#061026" />
     </linearGradient>
   </defs>
   <g transform="translate(60, 8) scale(0.8)">
@@ -30,6 +30,6 @@
   </g>
   <g transform="translate(15, 178)">
     <rect x="26" y="10" width="118" height="18" rx="2" fill="url(#goldGrad)" stroke="#80530D" stroke-width="1.5" />
-    <text x="85" y="23" text-anchor="middle" fill="#0B1F4B" font-size="8" font-weight="bold" font-family="serif">TRINITY INTERNATIONAL</text>
+    <text x="85" y="23" text-anchor="middle" fill="#0B1F4B" font-size="8" font-weight="bold" font-family="serif">UNIVERSITY OF TRINITY INTERNATIONAL</text>
   </g>
 </svg>

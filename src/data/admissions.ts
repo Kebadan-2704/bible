@@ -8,7 +8,14 @@ export interface AdmissionStep {
 export interface AdmissionFAQ {
   question: string;
   answer: string;
-  category: "General" | "Eligibility" | "Degrees" | "Mode of Study";
+  category:
+    | "General"
+    | "Eligibility"
+    | "Degrees"
+    | "Mode of Study"
+    | "Medium of Study"
+    | "Fees & Concessions"
+    | "Applications";
 }
 
 export const admissionSteps: AdmissionStep[] = [
@@ -70,25 +77,25 @@ export const programmeEligibilityOverview = [
   {
     level: "Doctoral (Th.D., D.Min., D.D., Ph.D. – 4 Years)",
     eligibility:
-      "Master's degree in Theology (M.Th. / M.Div.) with demonstrated research capacity and an approved research proposal.",
+      "Master's degree in Theology (M.Th. / M.Div.) with demonstrated research capacity and approved research proposal (D.D. recognizes distinguished ministerial scholarship and Christian service).",
     mode: "Supervised Research Treatise & Dissertation Defense",
     duration: "3 – 4 Years (Ph.D.: 4 Years)",
     requirements: [
       "M.Th. / M.Div. transcripts & verifiable ministry record",
       "Proposed Dissertation Project (D.P.) topic outline",
-      "Senior presbyter / diocesan council recommendation",
+      "Senior presbyter / council recommendation",
     ],
   },
   {
     level: "Ordinance Courses (Evangelist, Pastor, Apostle, Reverend, Bishop)",
     eligibility:
-      "Active ministry practitioners nominated by local congregations or diocesan overseers, subject to clerical review.",
+      "Active ministry practitioners nominated by local congregations or church overseers, subject to clerical review.",
     mode: "Intensive Ecclesiastical Ordination Workshops",
     duration: "Modular Formation Track",
     requirements: [
-      "Congregational or diocesan nomination",
+      "Congregational or ministerial nomination",
       "Review of pastoral experience and ethical standing",
-      "Diocesan ecclesiastical examination",
+      "Ecclesiastical examination",
     ],
   },
 ];
@@ -107,19 +114,19 @@ export const admissionFAQs: AdmissionFAQ[] = [
       "Yes. The institution structures flexible modular schedules, weekend seminars, and guided distance research so full-time pastors and evangelists can pursue theological education alongside active ministry service.",
   },
   {
-    category: "Eligibility",
+    category: "Medium of Study",
     question: "In what languages are the programmes conducted?",
     answer:
       "Programmes are structured primarily in English, with dedicated seminar tracks and instructional guidance also available in Tamil and regional centres.",
   },
   {
-    category: "Degrees",
+    category: "Fees & Concessions",
     question: "How are fees, scholarships, and prior ministerial experience handled?",
     answer:
       "Prior theological coursework or verified pastoral service may be reviewed by the Academic Council during admissions. Specific fee schedules, vernacular pastor concession criteria, and current academic intake dates are confirmed directly by the Admissions Secretariat upon enquiry.",
   },
   {
-    category: "Eligibility",
+    category: "Applications",
     question: "How do I request detailed programme guidelines?",
     answer:
       "You can download our digital programme overview on this page, review all curricula on the website, or submit an online enquiry for admissions secretariat follow-up.",

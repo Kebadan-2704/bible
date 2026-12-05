@@ -2,9 +2,16 @@ export interface Leader {
   id: string;
   name: string;
   title: string;
-  credentials: string;
-  roleCategory: "executive_officer" | "executive_director";
+  credentials?: string;
+  location?: string;
+  roleCategory:
+    | "executive_officer"
+    | "executive_director"
+    | "international_council"
+    | "womens_wing"
+    | "youth_wing";
   initials: string;
+  photoUrl?: string;
   description?: string;
 }
 
@@ -15,9 +22,10 @@ export const governingCouncil = {
     title: "Founder & Chairman",
     credentials: "M.A., M.A., M.A., M.I.C.A., M.Th., M.Div., M.Min., D.Th., D.D., D.Lit., Ph.D.",
     initials: "SB",
+    photoUrl: "/images/leaders/founder-sundarabharathi.jpg",
     roleCategory: "executive_officer" as const,
     description:
-      "Founder and academic steward of the Trinity Church of India Diocese, guiding ministerial formation, biblical scholarship, and global outreach.",
+      "Founder and academic steward of University of Trinity International, guiding ministerial formation, biblical scholarship, and global outreach.",
   },
   generalSecretary: {
     id: "general-secretary",
@@ -25,9 +33,10 @@ export const governingCouncil = {
     title: "General Secretary",
     credentials: "M.Th., M.Div., M.Min., D.D., Ph.D.",
     initials: "EM",
+    photoUrl: "/images/leaders/ebenezer-manoharan.jpg",
     roleCategory: "executive_officer" as const,
     description:
-      "Overseeing diocesan ecclesiastical administration, curricular oversight, institutional correspondence, and clerical development.",
+      "Overseeing ecclesiastical administration, curricular oversight, institutional correspondence, and clerical development.",
   },
   viceChairman: {
     id: "vice-chairman",
@@ -35,17 +44,126 @@ export const governingCouncil = {
     title: "Vice Chairman",
     credentials: "M.Th., M.Div., M.Min., D.D., Ph.D.",
     initials: "TV",
+    photoUrl: "/images/leaders/thomas-vinoth.jpg",
     roleCategory: "executive_officer" as const,
     description:
       "Directing academic council deliberations, pastoral training initiatives, and inter-centre collegiate coordination.",
   },
   executiveDirectors: [
     {
-      id: "billy-graham",
+      id: "k-billy-graham",
       name: "Rev. Dr. K. Billy Graham",
       title: "Executive Director",
       credentials: "M.Th., D.D.",
       initials: "BG",
+      photoUrl: "/images/leaders/k-billy-graham.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "s-manidasan",
+      name: "Rev. Dr. S. Manidasan",
+      title: "Executive Director",
+      initials: "SM",
+      photoUrl: "/images/leaders/s-manidasan.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "m-john",
+      name: "Rev. Dr. M. John",
+      title: "Executive Director",
+      credentials: "M.Th., M.Div., D.D., Ph.D.",
+      initials: "MJ",
+      photoUrl: "/images/leaders/m-john.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "d-magimiraj",
+      name: "Rev. Dr. D. Magimiraj",
+      title: "Executive Director",
+      initials: "DM",
+      photoUrl: "/images/leaders/d-magimiraj.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "s-john-isaiah",
+      name: "Dr. S. John Isaiah",
+      title: "Executive Director & Faculty",
+      credentials: "M.Th., M.Div., Ph.D.",
+      initials: "JI",
+      photoUrl: "/images/leaders/s-john-isaiah.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "karam-jeet-singh",
+      name: "Rev. Dr. Karam Jeet Singh",
+      title: "Executive Director",
+      credentials: "M.Th., D.D.",
+      initials: "KS",
+      photoUrl: "/images/leaders/karam-jeet-singh.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "k-sekar",
+      name: "Rev. Dr. K. Sekar",
+      title: "Executive Director",
+      initials: "KS",
+      photoUrl: "/images/leaders/k-sekar.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "s-daniel",
+      name: "Rev. Dr. S. Daniel",
+      title: "Executive Director",
+      initials: "SD",
+      photoUrl: "/images/leaders/s-daniel.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "m-ramesh",
+      name: "Rev. Dr. M. Ramesh",
+      title: "Executive Director",
+      initials: "MR",
+      photoUrl: "/images/leaders/m-ramesh.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "c-anbu-arasakumar",
+      name: "Rev. Dr. C. Anbu Arasakumar",
+      title: "Executive Director",
+      initials: "CA",
+      photoUrl: "/images/leaders/c-anbu-arasakumar.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "d-m-pandian",
+      name: "Rev. Dr. D. M. Pandian",
+      title: "Executive Director",
+      initials: "DP",
+      photoUrl: "/images/leaders/d-m-pandian.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "p-arul-diaz",
+      name: "Rev. Dr. P. Arul Diaz",
+      title: "Executive Director",
+      initials: "PA",
+      photoUrl: "/images/leaders/p-arul-diaz.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "g-daniel",
+      name: "Rev. Dr. G. Daniel",
+      title: "Executive Director",
+      initials: "GD",
+      photoUrl: "/images/leaders/g-daniel.jpg",
+      roleCategory: "executive_director" as const,
+    },
+    {
+      id: "d-raja",
+      name: "Rev. Dr. D. Raja",
+      title: "Executive Director",
+      initials: "DR",
+      photoUrl: "/images/leaders/d-raja.jpg",
       roleCategory: "executive_director" as const,
     },
     {
@@ -60,32 +178,8 @@ export const governingCouncil = {
       id: "i-singam",
       name: "Rev. Dr. I. Singam",
       title: "Executive Director",
-      credentials: "Doctorate in Divinity",
+      credentials: "D.D.",
       initials: "IS",
-      roleCategory: "executive_director" as const,
-    },
-    {
-      id: "karam-jeet-singh",
-      name: "Rev. Dr. Karam Jeet Singh",
-      title: "Executive Director",
-      credentials: "M.Th., D.D.",
-      initials: "KS",
-      roleCategory: "executive_director" as const,
-    },
-    {
-      id: "m-john",
-      name: "Rev. Dr. M. John",
-      title: "Executive Director",
-      credentials: "M.Th., M.Div., D.D., Ph.D.",
-      initials: "MJ",
-      roleCategory: "executive_director" as const,
-    },
-    {
-      id: "t-raja",
-      name: "Rev. Dr. T. Raja",
-      title: "Executive Director",
-      credentials: "M.Th., M.Div., Ph.D.",
-      initials: "TR",
       roleCategory: "executive_director" as const,
     },
     {
@@ -96,5 +190,125 @@ export const governingCouncil = {
       initials: "CB",
       roleCategory: "executive_director" as const,
     },
-  ],
+  ] satisfies Leader[],
+  internationalCouncil: [
+    {
+      id: "yehezqel-malaysia",
+      name: "Dr. Yehezqel",
+      title: "International Director",
+      location: "Selangor – Malaysia",
+      initials: "YE",
+      photoUrl: "/images/leaders/yehezqel.jpg",
+      roleCategory: "international_council" as const,
+    },
+    {
+      id: "kunalan-viswanathan",
+      name: "Rev. Dr. Kunalan Viswanathan",
+      title: "International Director",
+      location: "Dickson – Malaysia",
+      initials: "KV",
+      photoUrl: "/images/leaders/kunalan-viswanathan.jpg",
+      roleCategory: "international_council" as const,
+    },
+  ] satisfies Leader[],
+  womensWing: [
+    {
+      id: "m-lydia-manjula",
+      name: "Dr. M. Lydia Manjula",
+      title: "Women's Wing Leader",
+      initials: "LM",
+      photoUrl: "/images/leaders/m-lydia-manjula.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "d-kalaivani",
+      name: "Rev. Dr. D. Kalaivani",
+      title: "Women's Wing Leader",
+      initials: "DK",
+      photoUrl: "/images/leaders/d-kalaivani.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "g-gnana-poongodi",
+      name: "Dr. G. Gnana Poongodi",
+      title: "Women's Wing Leader",
+      initials: "GP",
+      photoUrl: "/images/leaders/g-gnana-poongodi.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "j-vimala",
+      name: "Rev. Dr. J. Vimala",
+      title: "Women's Wing Leader",
+      initials: "JV",
+      photoUrl: "/images/leaders/j-vimala.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "j-sapna",
+      name: "Dr. J. Sapna",
+      title: "Women's Wing Leader",
+      initials: "JS",
+      photoUrl: "/images/leaders/j-sapna.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "s-shalini-flowerence",
+      name: "Dr. S. Shalini Flowerence",
+      title: "Women's Wing Leader",
+      initials: "SF",
+      photoUrl: "/images/leaders/s-shalini-flowerence.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+    {
+      id: "s-sheeba-lavanya",
+      name: "Dr. S. Sheeba Lavanya",
+      title: "Women's Wing Leader",
+      initials: "SL",
+      photoUrl: "/images/leaders/s-sheeba-lavanya.jpg",
+      roleCategory: "womens_wing" as const,
+    },
+  ] satisfies Leader[],
+  youthWing: [
+    {
+      id: "m-simson",
+      name: "Rev. Dr. M. Simson",
+      title: "Youth Wing Leader",
+      initials: "MS",
+      photoUrl: "/images/leaders/m-simson.jpg",
+      roleCategory: "youth_wing" as const,
+    },
+    {
+      id: "j-daniel",
+      name: "Rev. Dr. J. Daniel",
+      title: "Youth Wing Leader",
+      initials: "JD",
+      photoUrl: "/images/leaders/j-daniel.jpg",
+      roleCategory: "youth_wing" as const,
+    },
+    {
+      id: "johnson-jebaraj",
+      name: "Rev. Dr. Johnson Jebaraj",
+      title: "Youth Wing Leader",
+      initials: "JJ",
+      photoUrl: "/images/leaders/johnson-jebaraj.jpg",
+      roleCategory: "youth_wing" as const,
+    },
+    {
+      id: "a-sasikumar",
+      name: "Rev. Dr. A. Sasikumar",
+      title: "Youth Wing Leader",
+      initials: "AS",
+      photoUrl: "/images/leaders/a-sasikumar.jpg",
+      roleCategory: "youth_wing" as const,
+    },
+    {
+      id: "s-zachariah",
+      name: "Rev. Dr. S. Zachariah",
+      title: "Youth Wing Leader",
+      initials: "SZ",
+      photoUrl: "/images/leaders/s-zachariah.jpg",
+      roleCategory: "youth_wing" as const,
+    },
+  ] satisfies Leader[],
 };

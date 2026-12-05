@@ -2,17 +2,20 @@
 
 import React from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { affiliatedInstitutionsList } from "@/data/affiliations";
 import { CountryFlag } from "@/components/ui/CountryFlag";
+import { GsapStaggerGrid } from "@/components/motion/MotionPrimitives";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { useLocale } from "@/components/providers/LocaleProvider";
+import { enDictionary } from "@/lib/i18n";
 
 export const AffiliationsStrip: React.FC = () => {
-  const { t } = useLocale();
+  const t = enDictionary;
+  const prefersReduced = useReducedMotion();
 
   return (
     <section className="bg-slate-50 py-14 sm:py-16 border-b border-slate-200">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-slate-200 gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-gold-800 uppercase tracking-wider">
@@ -35,22 +38,32 @@ export const AffiliationsStrip: React.FC = () => {
         </div>
 
         {/* SVG Country Flag Partner Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        <GsapStaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           {affiliatedInstitutionsList.map((inst) => (
-            <div
+            <motion.div
               key={inst.id}
-              className="bg-white p-6 rounded-xl border border-slate-300 hover:border-gold-400 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 text-center flex flex-col items-center justify-center group"
+              data-stagger-item
+              whileHover={prefersReduced ? undefined : { y: -4 }}
+              transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              className="flex"
             >
-              <div className="mb-3 transition-transform duration-200 group-hover:scale-105">
-                <CountryFlag countryCode={inst.countryCode} className="w-14 h-9" />
-              </div>
-              <p className="font-serif font-bold text-sm sm:text-base text-navy-950 group-hover:text-gold-800 transition-colors">
-                {inst.name}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-700 font-medium mt-0.5">{inst.country}</p>
-            </div>
+              <Link
+                href={`/affiliations#${inst.id}`}
+                className="w-full bg-white p-6 rounded-xl border border-slate-300 hover:border-gold-400 shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-200 text-center flex flex-col items-center justify-center group"
+              >
+                <div className="mb-3 transition-transform duration-200 group-hover:scale-105">
+                  <CountryFlag countryCode={inst.countryCode} className="w-14 h-9" />
+                </div>
+                <p className="font-serif font-bold text-sm sm:text-base text-navy-950 group-hover:text-gold-800 transition-colors">
+                  {inst.name}
+                </p>
+                <p className="text-xs sm:text-sm text-slate-700 font-medium mt-0.5">
+                  {inst.country}
+                </p>
+              </Link>
+            </motion.div>
           ))}
-        </div>
+        </GsapStaggerGrid>
       </div>
     </section>
   );

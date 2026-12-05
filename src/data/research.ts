@@ -60,7 +60,7 @@ export const dissertationProjectInfo = {
     "The culminating academic research requirement for terminal postgraduate and doctoral candidates. Candidates demonstrate scholarly independence, methodological rigor, and substantive contribution to Christian theology or pastoral ministry.",
   stages: [
     { name: "Topic & Proposal Approval", description: "Submission of research problem, literature review, and methodology." },
-    { name: "Supervised Research", description: "Mentorship by senior faculty and diocesan academic advisors." },
+    { name: "Supervised Research", description: "Mentorship by senior faculty and council academic advisors." },
     { name: "Drafting Treatise", description: "Thorough multi-chapter dissertation adhering to academic scholarly standards." },
     { name: "Oral Viva & Defense", description: "Comprehensive defense before the Academic Council of Examiners." },
   ],

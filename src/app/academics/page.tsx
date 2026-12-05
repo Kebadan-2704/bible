@@ -15,6 +15,8 @@ import {
   academicAbbreviations,
 } from "@/data/academics";
 import { specialisationsList } from "@/data/specialisations";
+import { buildDegreeEnquiryHref } from "@/data/enrolmentOptions";
+import { institutionConfig } from "@/data/config";
 import { GraduationCap, BookOpen, Scroll, ArrowRight, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -25,9 +27,58 @@ export const metadata: Metadata = {
 };
 
 export default function AcademicsPage() {
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://trinityinternationaluniversity.edu.in";
+
+  const coursesJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${institutionConfig.institutionName} Degree Programmes`,
+    itemListElement: allDegreesOffered.map((deg, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Course",
+        name: deg.fullTitle,
+        description: deg.description,
+        provider: {
+          "@type": "EducationalOrganization",
+          name: institutionConfig.institutionName,
+          url: siteUrl,
+        },
+      },
+    })),
+  };
+
+  const degreeTiers: Array<{
+    level: "Undergraduate" | "Postgraduate" | "Doctoral";
+    heading: string;
+    gridCols: string;
+  }> = [
+    {
+      level: "Undergraduate",
+      heading: "Undergraduate Degree Tracks (3 Programmes)",
+      gridCols: "grid-cols-1 md:grid-cols-3 gap-6",
+    },
+    {
+      level: "Postgraduate",
+      heading: "Postgraduate Degree Tracks (3 Programmes)",
+      gridCols: "grid-cols-1 md:grid-cols-3 gap-6",
+    },
+    {
+      level: "Doctoral",
+      heading: "Doctoral & Research Degree Tracks (4 Programmes)",
+      gridCols: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6",
+    },
+  ];
+
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(coursesJsonLd) }}
+      />
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Academic Architecture" ta="கல்வி அமைப்பு" />}
@@ -43,8 +94,8 @@ export default function AcademicsPage() {
         {/* 1. Academic Divisions & Schools (#schools target) */}
         <section id="schools" className="mb-20 scroll-mt-28">
           <div className="border-b border-slate-200 pb-3 mb-8">
-            <h2 className="font-serif text-2xl font-bold text-navy-950 flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-gold-700 shrink-0" aria-hidden="true" />
+            <h2 className="font-serif text-2xl font-bold text-navy-950 flex items-start sm:items-center gap-2">
+              <BookOpen className="w-6 h-6 text-gold-700 shrink-0 mt-1 sm:mt-0" aria-hidden="true" />
               <span>Academic Schools &amp; Divisions</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 mt-1">
@@ -57,11 +108,11 @@ export default function AcademicsPage() {
               const divisionImg =
                 division.id === "school-of-biblical-studies"
                   ? "/images/scriptural-languages.jpg"
-                  : "/images/theological-heritage.jpg";
+                  : "/images/trinity-campus.jpg";
               const divisionAlt =
                 division.id === "school-of-biblical-studies"
                   ? "Ancient parchment scrolls, inkstand, and bound scriptural manuscripts for Biblical Studies"
-                  : "Open leather-bound Holy Bible on walnut lectern by brass candlestick for Church Ministry Education";
+                  : "Sunlit Collegiate Gothic campus of University of Trinity International for Church Ministry Education";
               return (
                 <div
                   key={division.id}
@@ -106,8 +157,8 @@ export default function AcademicsPage() {
         <section id="degrees" className="mb-20 scroll-mt-28">
           <div className="border-b border-slate-200 pb-3 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h2 className="font-serif text-2xl font-bold text-navy-950 flex items-center gap-2">
-                <GraduationCap className="w-6 h-6 text-gold-700 shrink-0" aria-hidden="true" />
+              <h2 className="font-serif text-2xl font-bold text-navy-950 flex items-start sm:items-center gap-2">
+                <GraduationCap className="w-6 h-6 text-gold-700 shrink-0 mt-1 sm:mt-0" aria-hidden="true" />
                 <span>Degrees Conferred (Bachelor&apos;s to Ph.D.)</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 mt-1">
@@ -119,52 +170,64 @@ export default function AcademicsPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allDegreesOffered.map((degree) => (
-              <Card key={degree.code} borderGold className="flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <Badge
-                      variant={
-                        degree.level === "Doctoral"
-                          ? "gold"
-                          : degree.level === "Postgraduate"
-                          ? "purple"
-                          : "navy"
-                      }
-                    >
-                      {degree.level}
-                    </Badge>
-                    <span className="text-xs font-bold text-gold-800">{degree.duration}</span>
+          <div className="space-y-10">
+            {degreeTiers.map((tier) => {
+              const tierDegrees = allDegreesOffered.filter((d) => d.level === tier.level);
+              return (
+                <div key={tier.level} className="space-y-4">
+                  <h3 className="font-serif text-lg font-bold text-navy-900 border-l-4 border-gold-500 pl-3">
+                    {tier.heading}
+                  </h3>
+                  <div className={tier.gridCols}>
+                    {tierDegrees.map((degree) => (
+                      <Card key={degree.code} borderGold className="flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <Badge
+                              variant={
+                                degree.level === "Doctoral"
+                                  ? "gold"
+                                  : degree.level === "Postgraduate"
+                                  ? "purple"
+                                  : "navy"
+                              }
+                            >
+                              {degree.level}
+                            </Badge>
+                            <span className="text-xs font-bold text-gold-800">{degree.duration}</span>
+                          </div>
+
+                          <h4 className="font-serif text-2xl font-bold text-navy-950">{degree.code}</h4>
+                          <p className="text-xs font-bold text-gold-800 uppercase tracking-wider mb-3">
+                            {degree.title}
+                          </p>
+
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            {degree.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <Link
+                            href="/admissions#eligibility"
+                            className="text-xs font-bold font-sans text-navy-900 hover:text-gold-800 inline-flex items-center gap-1 min-h-[36px] px-1 rounded"
+                          >
+                            <span>Admission Criteria</span>
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </Link>
+                          <Link
+                            href={buildDegreeEnquiryHref(degree.code)}
+                            className="text-xs font-bold text-gold-800 hover:text-gold-950 min-h-[36px] px-2 inline-flex items-center rounded"
+                          >
+                            Apply →
+                          </Link>
+                        </div>
+                      </Card>
+                    ))}
                   </div>
-
-                  <h3 className="font-serif text-2xl font-bold text-navy-950">{degree.code}</h3>
-                  <h4 className="text-xs font-bold text-gold-800 uppercase tracking-wider mb-3">
-                    {degree.title}
-                  </h4>
-
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    {degree.description}
-                  </p>
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <Link
-                    href="/admissions#eligibility"
-                    className="text-xs font-bold font-sans text-navy-900 hover:text-gold-800 inline-flex items-center gap-1 min-h-[36px] px-1 rounded"
-                  >
-                    <span>Admission Criteria</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/admissions#apply"
-                    className="text-xs font-bold text-gold-800 hover:text-gold-950 min-h-[36px] px-2 inline-flex items-center rounded"
-                  >
-                    Apply →
-                  </Link>
-                </div>
-              </Card>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -178,7 +241,7 @@ export default function AcademicsPage() {
               Ordinance Courses &amp; Holy Orders Preparation
             </h2>
             <p className="text-xs sm:text-sm text-slate-200 mt-2 leading-relaxed">
-              Structured ecclesiastical formation tracks preparing candidates for diocesan ordination and active church ministry commissioning.
+              Structured ecclesiastical formation tracks preparing candidates for ordination and active church ministry commissioning.
             </p>
           </div>
 
@@ -186,7 +249,7 @@ export default function AcademicsPage() {
             {ordinanceCourses.map((ord) => (
               <div
                 key={ord.title}
-                className="bg-navy-900/90 rounded-2xl p-5 border border-gold-500/30 flex flex-col justify-between"
+                className="bg-navy-900/90 rounded-2xl p-5 border border-gold-500/30 hover:border-gold-400 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-gold-300 block mb-1">
@@ -195,8 +258,14 @@ export default function AcademicsPage() {
                   <h3 className="font-serif text-xl font-bold text-white mb-2">{ord.title}</h3>
                   <p className="text-xs text-slate-200 leading-relaxed mb-3">{ord.focus}</p>
                 </div>
-                <div className="pt-3 border-t border-navy-800 text-xs text-gold-300">
-                  {ord.designation}
+                <div className="pt-3 border-t border-navy-800 space-y-2">
+                  <p className="text-xs text-gold-300">{ord.designation}</p>
+                  <Link
+                    href={buildDegreeEnquiryHref(ord.title)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-white hover:text-gold-300 min-h-[32px]"
+                  >
+                    <span>Enquire / Apply →</span>
+                  </Link>
                 </div>
               </div>
             ))}

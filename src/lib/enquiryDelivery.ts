@@ -63,6 +63,7 @@ export async function dispatchEnquiry(requestId: string, data: EnquiryFormData):
   const safeType = ENQUIRY_TYPE_LABELS[data.enquiryType] || "Enquiry";
   const safeProgramme = stripHeaderControlChars(data.programmeLevel || "General / Not specified");
   const safeCentre = stripHeaderControlChars(data.centrePreference || "Central Secretariat");
+  const safeLanguage = stripHeaderControlChars(data.studyLanguage || "Not specified");
   const safePhone = stripHeaderControlChars(data.phone);
   const safeEmail = stripHeaderControlChars(data.email);
 
@@ -71,6 +72,9 @@ export async function dispatchEnquiry(requestId: string, data: EnquiryFormData):
 
   if (resendApiKey) {
     emailAttempted = true;
+    if (!process.env.EMAIL_FROM) {
+      console.warn(JSON.stringify({ event: "contact_email_from_unset", requestId }));
+    }
     try {
       const subjectLine = `[TIU ${safeType}] ${safeName} (${safeProgramme})`.slice(0, 180);
       const textBody = [
@@ -81,6 +85,7 @@ export async function dispatchEnquiry(requestId: string, data: EnquiryFormData):
         `Phone: ${safePhone}`,
         `Programme: ${safeProgramme}`,
         `Centre: ${safeCentre}`,
+        `Study Language: ${safeLanguage}`,
         "",
         "Message / Statement:",
         data.callingDescription,
@@ -145,6 +150,7 @@ export async function dispatchEnquiry(requestId: string, data: EnquiryFormData):
             phone: safePhone,
             programmeLevel: safeProgramme,
             centrePreference: safeCentre,
+            studyLanguage: safeLanguage,
             callingDescription: data.callingDescription,
           },
         }),

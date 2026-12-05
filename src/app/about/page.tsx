@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-100 text-gold-900 border border-gold-400 text-xs font-semibold uppercase tracking-wider mb-4">
             <LText en="Institutional Heritage" ta="நிறுவன மரபு" />
@@ -61,8 +61,7 @@ export default function AboutPage() {
               />
             </h2>
             <p className="text-slate-700 text-base leading-relaxed">
-              <strong>{institutionConfig.institutionName}</strong> is an ecclesiastical institution legally constituted under traditional Christian legal rites and trust covenants within the{" "}
-              <strong>{institutionConfig.diocesanAffiliation}</strong>, serving as an academic and spiritual community for pastors, ministers, catechists, and biblical scholars.
+              <strong>{institutionConfig.institutionName}</strong> is an ecclesiastical institution legally constituted under traditional Christian legal rites and trust covenants, serving as an academic and spiritual community for pastors, ministers, catechists, and biblical scholars.
             </p>
             <p className="text-slate-700 text-sm sm:text-base leading-relaxed">
               Our educational framework harmonizes classical biblical exegesis with the practical demands of pastoral ministry—from original scriptural languages (Biblical Hebrew, Aramaic, and Koine Greek) to systematic reflections on Christian ethics and counselling.
@@ -148,7 +147,7 @@ export default function AboutPage() {
         {/* Institutional Structure & Evolution */}
         <div className="bg-white rounded-2xl p-8 sm:p-12 border border-slate-200 shadow-sm space-y-6 mb-16">
           <SectionHeader
-            badge="Diocesan Origins"
+            badge="Institutional Origins"
             title="Institutional Heritage & Ministry Scope"
             subtitle="Preserving Christian clerical traditions while providing structured theological instruction for active pastors."
             align="left"
@@ -156,8 +155,7 @@ export default function AboutPage() {
 
           <div className="space-y-4 text-sm sm:text-base text-slate-700 leading-relaxed max-w-3xl">
             <p>
-              <strong>University of Trinity International</strong> arose within the fellowship of the{" "}
-              {institutionConfig.diocesanAffiliation} to equip urban and vernacular pastors with structured theological instruction. Formal trust registrations in Tamil Nadu (
+              <strong>University of Trinity International</strong> was established under traditional Christian legal rites and fellowship to equip urban and vernacular pastors with structured theological instruction. Formal trust registrations in Tamil Nadu (
               {institutionConfig.registrations.tamilNadu.number}) and Karnataka (
               {institutionConfig.registrations.karnataka.number}) established legal stewardship under {institutionConfig.registeredUnder}.
             </p>
@@ -169,38 +167,41 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             <figure className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
               <Image
-                src="/images/theological-heritage.jpg"
-                alt="Open antique Holy Bible and commentary texts in a classical seminary study sanctuary"
-                width={1200}
-                height={800}
+                src="/images/trinity-campus.jpg"
+                alt="Sunlit stone Collegiate Gothic campus and entrance quad of University of Trinity International"
+                width={1376}
+                height={768}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="w-full aspect-[3/2] object-cover"
               />
               <figcaption className="px-4 py-2.5 text-xs font-medium text-slate-700">
-                Biblical Orthodoxy &amp; Ministerial Formation
+                University of Trinity International — Campus &amp; Sanctuary Heritage
               </figcaption>
             </figure>
             <figure className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
               <Image
-                src="/images/scriptural-languages.jpg"
-                alt="Ancient parchment scrolls, calligraphy pen, and commentary bindings for scriptural exegesis"
+                src="/images/gallery/convocation-auditorium.jpg"
+                alt="Clergy, scholars, and graduating ministers assembled at University of Trinity International convocation"
                 width={1200}
                 height={800}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="w-full aspect-[3/2] object-cover"
               />
               <figcaption className="px-4 py-2.5 text-xs font-medium text-slate-700">
-                Original Scriptural Languages &amp; Exegetical Study
+                Solemn Convocation &amp; Ministerial Formation
               </figcaption>
             </figure>
           </div>
 
           <div className="pt-6 border-t border-slate-100 flex flex-wrap gap-4">
             <Button href="/governance" variant="primary" icon={<ArrowRight className="w-4 h-4" />}>
-              Meet Governing Council Leadership
+              Meet Grand Council &amp; Wings
             </Button>
-            <Button href="/centres" variant="secondary">
-              Explore Administrative Centres
+            <Button href="/gallery" variant="secondary">
+              Explore Campus &amp; Convocation Gallery
+            </Button>
+            <Button href="/centres" variant="outline">
+              Administrative Centres
             </Button>
           </div>
         </div>

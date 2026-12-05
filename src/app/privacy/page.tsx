@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <div className="bg-ivory min-h-screen py-12 sm:py-20">
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
         <SectionHeader
           level="h1"
           badge={<LText en="Candidate Confidentiality" ta="தரவு பாதுகாப்பு & தனியுரிமை" />}
@@ -28,8 +28,7 @@ export default function PrivacyPolicyPage() {
               1. Data Fiduciary Identity
             </h2>
             <p>
-              This portal is operated by <strong>{institutionConfig.institutionName}</strong> under the{" "}
-              <strong>{institutionConfig.diocesanAffiliation}</strong> ({institutionConfig.registeredUnder}). Primary administrative correspondence sits in{" "}
+              This portal is operated by <strong>{institutionConfig.institutionName}</strong> ({institutionConfig.registeredUnder}). Primary administrative correspondence sits in{" "}
               {institutionConfig.headquarters.address}.
             </p>
           </section>
@@ -74,10 +73,10 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2">
             <h2 className="font-serif text-xl font-bold text-navy-950">
-              5. Retention &amp; Local Browser Preferences
+              5. Data Retention &amp; Cookie Practice
             </h2>
             <p>
-              The website stores only a lightweight language preference setting (<code>tiu_locale</code> for English/Tamil display) locally in your browser without advertising trackers or third-party analytics cookies. Submitted correspondence is retained only as long as reasonably necessary for admissions review, academic record verification, and applicable statutory obligations.
+              This website operates without advertising trackers, third-party analytics scripts, or persistent tracking cookies in your browser. Submitted correspondence is retained only for as long as reasonably necessary to complete admissions review, maintain academic or ordination verification records, and fulfil statutory obligations under The Indian Trusts Act, 1882.
             </p>
           </section>
 
@@ -89,7 +88,7 @@ export default function PrivacyPolicyPage() {
               Subject to applicable data protection standards (including India&apos;s Digital Personal Data Protection frameworks), you may request access to, correction of, withdrawal of consent for, or deletion of personal data previously submitted to the university.
             </p>
             <p>
-              To submit a data request or grievance regarding personal data handling, please contact our Secretariat Privacy Desk at{" "}
+              Grievance Desk enquiries are acknowledged within 5 business days ({institutionConfig.contact.officeHours}). Contact our Secretariat Privacy &amp; Grievance Officer at{" "}
               <a
                 href={`mailto:${institutionConfig.contact.grievanceEmail}`}
                 className="text-navy-900 font-semibold underline"

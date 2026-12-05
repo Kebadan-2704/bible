@@ -85,9 +85,9 @@
 - [ ] **17. Privacy Policy & Indian DPDP Act 2023 Legal Sign-Off (`src/app/privacy/page.tsx`)**
   - *Required:* Confirm named **Grievance Officer** email/contact details, exact candidate record retention duration (in years), and formal review by Diocese legal counsel.
 
-- [ ] **18. Tamil Language Translations Review (`src/lib/i18n.ts`)**
-  - *Current State:* Underlying `LocaleProvider` / `i18n.ts` Tamil strings are implemented in code, while the public `EN / தமிழ்` header toggle button was removed per explicit client request on 2026-11-25 (`Navbar.tsx`).
-  - *Required:* Confirm if bilingual switcher stays hidden permanently or should return after Diocesan Tamil scholar review of formal ecclesiastical terminology (`இறையியல்`, `திருச்சபை ஒழுங்கு`, `திருநிலைப்படுத்தல்`).
+- [x] **18. English-Only Presentation & Localization Payload Cleanup (`src/lib/i18n.ts`, `Navbar.tsx`)**
+  - *Updated State:* Removed dead `LocaleProvider` client context, `Noto_Sans_Tamil` font stylesheet, and unused runtime `ta` dictionary payload from client bundles since the `EN / தமிழ்` header toggle was permanently removed per client sign-off on 2026-11-25 (saved ~20KB+ client/font payload and fixed the stale Privacy Policy `tiu_locale` statement).
+  - *Optional Future Extension:* If formal Diocese Tamil scholar-reviewed bilingual support is commissioned in the future, localized routes (`/ta/...`) can be introduced server-side cleanly without bundle bloat.
 
 ---
 

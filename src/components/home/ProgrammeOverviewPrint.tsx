@@ -13,7 +13,7 @@ export const ProgrammeOverviewPrint: React.FC = () => {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-300 shadow-sm p-6 sm:p-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
+      <div className="no-print print:hidden flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 gap-4">
         <div>
           <span className="text-xs font-bold text-gold-800 uppercase tracking-wider block">
             Official Course Documentation
@@ -43,7 +43,7 @@ export const ProgrammeOverviewPrint: React.FC = () => {
             {institutionConfig.institutionName}
           </h3>
           <p className="text-xs text-gold-800 font-semibold mt-1">
-            {institutionConfig.diocesanAffiliation} • Registered under {institutionConfig.registeredUnder}
+            Christian Legal Rites &amp; Traditions • Registered under {institutionConfig.registeredUnder}
           </p>
           <p className="text-xs text-slate-700 mt-1 font-medium">
             Tamil Nadu Reg: {institutionConfig.registrations.tamilNadu.number} | Karnataka Reg:{" "}
@@ -72,7 +72,7 @@ export const ProgrammeOverviewPrint: React.FC = () => {
           <h4 className="font-serif text-sm font-bold text-navy-900 uppercase tracking-wider mb-3">
             Conferred Degrees ({allDegreesOffered.length} Ecclesiastical Programmes)
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-xs border-t border-slate-200 pt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs border-t border-slate-200 pt-3">
             {allDegreesOffered.map((deg) => (
               <div key={deg.code} className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
                 <div>
@@ -93,7 +93,7 @@ export const ProgrammeOverviewPrint: React.FC = () => {
             <BookOpen className="w-4 h-4 text-gold-700" aria-hidden="true" />
             <span>Biblical Ministry Studies ({biblicalMinistryModules.length} Prescribed Modules)</span>
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-xs border-t border-slate-200 pt-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs border-t border-slate-200 pt-3">
             {biblicalMinistryModules.map((m) => (
               <div key={m.id} className="border-b border-slate-100 pb-2.5">
                 <span className="font-bold text-navy-950 block">

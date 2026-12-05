@@ -26,10 +26,10 @@ export const administrativeCentres: AdministrativeCentre[] = [
     name: "Trinity Centre",
     country: "India",
     region: "Southern India",
-    cityRegionLabel: "Trinity Diocesan Centre, South India",
+    cityRegionLabel: "Trinity Collegiate Centre, South India",
     contactOptionValue: "Trinity Centre",
     description:
-      "Primary collegiate diocesan centre supporting pastoral mentorship and ministry coordination.",
+      "Primary collegiate centre supporting pastoral mentorship and ministry coordination.",
   },
   {
     id: "coimbatore",
@@ -49,7 +49,7 @@ export const administrativeCentres: AdministrativeCentre[] = [
     cityRegionLabel: "Chennai Regional Office, Tamil Nadu, India",
     contactOptionValue: "Chennai Centre",
     description:
-      "Metropolitan centre facilitating theological seminars, modular courses, and diocesan convocations.",
+      "Metropolitan centre facilitating theological seminars, modular courses, and annual convocations.",
   },
   {
     id: "dandeli",
